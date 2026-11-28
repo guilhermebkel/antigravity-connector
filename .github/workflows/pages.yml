@@ -30,5 +30,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # Why: deploy-pages lists the artifacts right after the upload and sometimes sees none ("Found 0 artifact(s)"); a short wait lets the list catch up.
+      - run: sleep 10
       - id: deployment
         uses: actions/deploy-pages@v4
