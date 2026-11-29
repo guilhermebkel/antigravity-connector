@@ -19,5 +19,9 @@ The image model has its own quota on the subscription, separate from the text mo
 
 - A client gets the reset time at once and does not spend quota on calls that would fail.
 - A quota that resets earlier than the answer says is not used before the time agy gave.
-- Two calls that start together can both run before the first learns of the quota; the second then fails once more.
+- Two calls that start together both pass the first check; the second is refused when its turn comes, so it does not run agy.
 - The fallback and the cap are guesses until the answer format is seen in production; the answer text is never logged, only the kind (#64).
+
+## Checked again when the turn comes
+
+A call checks the cooldown before it enters the queue, and again when its turn comes, right before agy starts. A call that queued while another call found the quota exhausted is refused then, so it does not spend a run that the cooldown already blocks.

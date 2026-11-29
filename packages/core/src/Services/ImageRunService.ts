@@ -95,8 +95,13 @@ export class ImageRunService {
         },
         signal,
         observer,
-        (result) => {
-          this.readPicture(result);
+        {
+          checkResult: (result) => {
+            this.readPicture(result);
+          },
+          beforeStart: () => {
+            this.quota.assertAvailable();
+          },
         },
       );
     } catch (error: unknown) {

@@ -274,7 +274,7 @@ describe("AgyRunService logs a run that had to write a file", () => {
     const rejectTooLarge = (): void => {
       throw new ImageInvalidError("the file is larger than 8 MB");
     };
-    const attempt = harness.service.run("image", { ...buildChatInput("draw"), door: "mcp" }, undefined, undefined, rejectTooLarge);
+    const attempt = harness.service.run("image", { ...buildChatInput("draw"), door: "mcp" }, undefined, undefined, { checkResult: rejectTooLarge });
     await expect(attempt).rejects.toBeInstanceOf(ImageInvalidError);
 
     const callLines = harness.lines.filter((line) => line.includes(CALL_EVENT));
@@ -371,5 +371,47 @@ describe("AgyRunService call detail for the logs", () => {
 
     expect(outcome.detail).not.toHaveProperty("stepSummary");
     expect(outcome.detail).toMatchObject({ answerKind: "other", answerChars: 4 });
+  });
+});
+
+describe("AgyRunService for a picture", () => {
+  const PICTURE_BYTES = new Uint8Array([137, 80, 78, 71]);
+  const IMAGE_REQUEST = {
+    profile: { shouldWaitForOutputFiles: true, expectedOutputFileNames: ["output.png"] },
+  } as unknown as AgyRunRequest;
+
+  it("a call that waited in the queue is stopped by its check when its turn comes, before agy starts", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const harness = buildHarness(async () => {
+      await gate;
+      return buildSuccessResult("ok");
+    });
+    const first = harness.service.run("chat", buildChatInput("one"));
+    const second = harness.service.run("chat", buildChatInput("two"), undefined, undefined, {
+      beforeStart: () => {
+        throw new Error("refused in the queue");
+      },
+    });
+    release();
+    await first;
+
+    await expect(second).rejects.toThrow("refused in the queue");
+    expect(harness.runner.requests).toHaveLength(1);
+  });
+
+  it("a picture that passed its check is a success, even when its file is not named output.png", () => {
+    const result = { ...buildSuccessResult("done"), outputFiles: { "picture.jpg": PICTURE_BYTES } };
+
+    const checked = AgyRunService.buildFinishedOutcome(IMAGE_REQUEST, result, true);
+    const unchecked = AgyRunService.buildFinishedOutcome(IMAGE_REQUEST, result, false);
+
+    expect(checked.result).toBe("success");
+    expect(unchecked).toMatchObject({
+      result: "error",
+      errorCode: "output_missing",
+    });
   });
 });
