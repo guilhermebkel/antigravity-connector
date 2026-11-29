@@ -14,6 +14,14 @@ describe("RunProfileUtil.build", () => {
     });
   });
 
+  it("an image run skips agy's approval prompts, since nobody answers them in a run", () => {
+    expect(RunProfileUtil.build("image", BASE_TIMEOUT_MS)).toMatchObject({
+      isPlanMode: false,
+      shouldSkipPermissions: true,
+    });
+    expect(RunProfileUtil.build("chat", BASE_TIMEOUT_MS).shouldSkipPermissions).toBe(false);
+  });
+
   it("gives an image call 60 percent of the base timeout, rounded to a whole millisecond", () => {
     expect(RunProfileUtil.build("image", BASE_TIMEOUT_MS).timeoutMs).toBe(180000);
     expect(RunProfileUtil.build("image", 1001).timeoutMs).toBe(601);
@@ -26,7 +34,7 @@ describe("RunProfileUtil.build", () => {
   it("does not use plan mode for image and expects the output file", () => {
     expect(RunProfileUtil.build("image", BASE_TIMEOUT_MS)).toStrictEqual({
       isPlanMode: false,
-      shouldSkipPermissions: false,
+      shouldSkipPermissions: true,
       timeoutMs: 180000,
       expectedOutputFileNames: ["output.png"],
       shouldWaitForOutputFiles: true,

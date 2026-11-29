@@ -31,6 +31,11 @@ export type CallResult = "success" | "error" | "stopped";
 
 export type RunResultCheck = (result: AgyRunResult) => void;
 
+export type RunGuards = {
+  checkResult?: RunResultCheck;
+  beforeStart?: () => void;
+};
+
 export type DetailFields = {
   exitCode?: number;
   envelopeStatus?: string;
@@ -96,7 +101,7 @@ export class AgyRunService {
     input: RunInput,
     signal?: AbortSignal,
     observer?: RunObserver,
-    checkResult?: RunResultCheck,
+    guards: RunGuards = {},
   ): Promise<AgyRunResult> {
     const request = this.prepare(kind, input);
     this.limits.consume(kind);
@@ -104,7 +109,7 @@ export class AgyRunService {
     let result: AgyRunResult;
     try {
       const hooks = AgyRunService.buildHooks(observer);
-      result = await this.queue.run(() => this.runChecked(request, signal), signal, hooks);
+      result = await this.queue.run(() => this.runChecked(request, signal, guards.beforeStart), signal, hooks);
     } catch (error: unknown) {
       this.handleFailure(error);
       this.logCall(kind, input, startedAtMs, {
@@ -114,10 +119,11 @@ export class AgyRunService {
       });
       throw error;
     }
-    const outcome = AgyRunService.buildFinishedOutcome(request, result);
+    // Why: when the caller checked the result, the picture was found by the check, so the file names do not decide the outcome.
+    const outcome = AgyRunService.buildFinishedOutcome(request, result, guards.checkResult !== undefined);
     try {
       // Why: checkResult runs before the call is logged, so a run whose output is refused is logged as that failure, not as a success.
-      checkResult?.(result);
+      guards.checkResult?.(result);
     } catch (error: unknown) {
       this.logCall(kind, input, startedAtMs, AgyRunService.buildRefusedOutcome(outcome, error));
       throw error;
@@ -199,7 +205,13 @@ export class AgyRunService {
     }
   }
 
-  private async runChecked(request: AgyRunRequest, signal: AbortSignal | undefined): Promise<AgyRunResult> {
+  private async runChecked(
+    request: AgyRunRequest,
+    signal: AbortSignal | undefined,
+    beforeStart: (() => void) | undefined,
+  ): Promise<AgyRunResult> {
+    // Why: a call that waited in the queue is checked again when its turn comes, so a limit set by a call that ran meanwhile stops it before agy starts.
+    beforeStart?.();
     await this.session.ensureConnected();
     return this.runner.run(request, signal);
   }
@@ -341,7 +353,7 @@ export class AgyRunService {
     };
   }
 
-  static buildFinishedOutcome(request: AgyRunRequest, result: AgyRunResult): CallOutcome {
+  static buildFinishedOutcome(request: AgyRunRequest, result: AgyRunResult, isChecked = false): CallOutcome {
     const outputFileCount = Object.keys(result.outputFiles).length;
     const detail = {
       ...AgyRunService.buildSuccessDetail(result.envelope.num_turns, outputFileCount),
@@ -349,7 +361,7 @@ export class AgyRunService {
       answerKind: AnswerKindUtil.classify(result.envelope.response),
       answerChars: result.envelope.response.length,
     };
-    const missingFileCount = AgyRunService.countMissingFiles(request, result);
+    const missingFileCount = isChecked ? 0 : AgyRunService.countMissingFiles(request, result);
     if (missingFileCount === 0) {
       return { result: "success", usage: result.envelope.usage, detail };
     }
