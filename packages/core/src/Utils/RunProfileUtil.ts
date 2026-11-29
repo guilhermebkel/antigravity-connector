@@ -43,7 +43,8 @@ export class RunProfileUtil {
     image: {
       effort: "low",
       isPlanMode: false,
-      shouldSkipPermissions: false,
+      // Why: an image run has no one to answer agy's approval prompts; without this flag a command the agent runs waits for an approval that never comes and the run ends in agy_timeout.
+      shouldSkipPermissions: true,
       timeoutMultiplier: RunProfileUtil.IMAGE_TIMEOUT_MULTIPLIER,
       expectedOutputFileNames: ["output.png"],
       shouldWaitForOutputFiles: true,

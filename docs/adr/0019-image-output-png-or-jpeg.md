@@ -26,3 +26,4 @@ An edit with a reference image ended with no `output.png`: agy made the picture 
 - The answer classifier knows "will wait", "will confirm", "will check" and "waiting for" as promises, so an answer that says the picture is coming is logged as `promise`.
 - A refused picture says why in the MCP and API messages: the file is larger than 8 MB, or it is not a PNG or JPEG.
 - A run's call is logged after its picture is checked, so a picture that is refused is logged as that failure (for example `image_invalid`), not as a success.
+- An image run skips agy's approval prompts (`--dangerously-skip-permissions`). Without it, a command the agent runs waits for an approval that a run cannot give, and the run ended in `agy_timeout` with `run_command` as its last step. The trade-off: the agent can run commands during an image run, inside the server container. Its login folder is the one thing it must not read, and the code and the lint rule keep the app away from it.
