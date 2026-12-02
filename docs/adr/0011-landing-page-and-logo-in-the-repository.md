@@ -1,6 +1,6 @@
 # 0011. The landing page and the logo live in the repository
 
-Status: accepted (2026-11-14)
+Status: accepted (2026-11-14). Amended (2026-12-02): the landing page is published only by the `pages` job of the release workflow, not by a push to `main`; see the Amended line under Decision.
 
 ## Context
 
