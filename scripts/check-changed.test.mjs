@@ -7,7 +7,7 @@ describe("planCheck()", () => {
   });
 
   it("runs the full check and says why when the base cannot be resolved", () => {
-    expect(planCheck({ base: null, changedPaths: [] })).toStrictEqual({ kind: "full", reason: "origin/master could not be resolved" });
+    expect(planCheck({ base: null, changedPaths: [] })).toStrictEqual({ kind: "full", reason: "origin/main could not be resolved" });
   });
 
   it.each(["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "eslint.config.mjs", ".oxlintrc.json", "knip.json", "vitest.config.mjs", "scripts/lint.mjs", "lint-staged.config.mjs", "scripts/check-changed.mjs", "packages/protocol/src/index.ts", "packages/tooling/eslint-local-rules.mjs", ".github/workflows/ci.yml"])(

@@ -18,5 +18,5 @@ The lint rules, the local ESLint rules, the quality tools, the standards docs, t
 ## Consequences
 
 - `pnpm check` is the single gate, locally and in CI. A limit is never raised and an ignore is never added to pass.
-- The base branch is `master`, not `main`.
+- The base branch is `main` (it was `master` until the branch rename of December 2026).
 - A rule that needs code this project does not have yet is marked in the standards and gets its tool in the pull request that adds the code.

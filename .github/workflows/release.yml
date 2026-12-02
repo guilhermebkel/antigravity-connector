@@ -1,6 +1,6 @@
 name: Release
 
-# Why: a release is started by hand on master, so the version number is chosen by a person and the tag, the image, the
+# Why: a release is started by hand on main, so the version number is chosen by a person and the tag, the image, the
 # GitHub Release and the version on the landing page all come from one commit. Same shape as better-caprover-mcp,
 # without the npm package: this project is a private Docker server, not a package.
 on:
@@ -14,14 +14,15 @@ on:
         options: [patch, minor, major, none]
 
 concurrency:
-  group: master-writes
+  group: main-writes
   cancel-in-progress: false
 
 jobs:
   # Why: the release does not run the checks again. It only requires that CI passed on the commit being released (the latest one that is not a release commit), so a red or unfinished CI stops the release before anything is deployed or published.
   ci-green:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       actions: read
       contents: read
@@ -61,8 +62,9 @@ jobs:
 
   release:
     needs: ci-green
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: write
       actions: write
@@ -114,7 +116,7 @@ jobs:
             git commit -m "release: v$VERSION [skip ci]"
           fi
           git tag -a "v$VERSION" -m "v$VERSION"
-          git push origin HEAD:master "v$VERSION"
+          git push origin HEAD:main "v$VERSION"
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -129,11 +131,12 @@ jobs:
         if: env.IS_TAGGED != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref master
+        run: gh workflow run pages.yml --ref main
 
   image:
     needs: release
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write

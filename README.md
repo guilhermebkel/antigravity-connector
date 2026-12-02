@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="#status"><img src="https://img.shields.io/badge/Status-working-2ea44f" alt="Status: working" /></a>
-  <a href="https://github.com/guilhermebkel/antigravity-connector/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/guilhermebkel/antigravity-connector/ci.yml?branch=master&label=CI" alt="CI" /></a>
+  <a href="https://github.com/guilhermebkel/antigravity-connector/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/guilhermebkel/antigravity-connector/ci.yml?branch=main&label=CI" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Telemetry-none-2ea44f" alt="No telemetry" />
 </p>
@@ -384,7 +384,7 @@ pnpm check   # typecheck, lint, quality, tests and build
 
 The image smoke test is `scripts/image-smoke.sh` (it needs Docker).
 
-A release is started by hand: run the `Release` workflow on `master` and pick `patch`, `minor` or `major` (`none` releases the current version). It checks everything, tags the commit, publishes the GitHub Release and the image to `ghcr.io/guilhermebkel/antigravity-connector`.
+A release is started by hand: run the `Release` workflow on `main` and pick `patch`, `minor` or `major` (`none` releases the current version). It requires a green CI on the commit, tags the commit, publishes the GitHub Release and the image to `ghcr.io/guilhermebkel/antigravity-connector`.
 
 ---
 

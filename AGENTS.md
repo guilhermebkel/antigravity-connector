@@ -25,13 +25,13 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
     pnpm ensure-deps   # pnpm install when package.json or the lockfile changed
     pnpm dev           # the server, with the fake agy (once the server exists)
     pnpm test          # Vitest, every package and the scripts
-    pnpm test:changed  # tests related to files changed against origin/master
+    pnpm test:changed  # tests related to files changed against origin/main
     pnpm typecheck     # Turborepo, per package
     pnpm lint          # Oxlint (type-aware) and a minimal ESLint, in parallel
     pnpm lint:fix
     pnpm quality       # knip, jscpd, dpdm (cycles per package)
     pnpm build
-    pnpm check:changed # what the branch changed against origin/master (run before a commit)
+    pnpm check:changed # what the branch changed against origin/main (run before a commit)
     pnpm check         # everything (CI runs it, split in parallel jobs)
 
 ## How to act on a task
@@ -56,7 +56,7 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
 ## Rules
 
 - Commit once per task, after a clean `pnpm check:changed`; CI runs the full `pnpm check` as the gate. Never raise a limit or add an ignore to pass.
-- Start new work on a branch from `master` and open a pull request; `.github/PULL_REQUEST_TEMPLATE.md` has the checklist.
+- Start new work on a branch from `main` and open a pull request; `.github/PULL_REQUEST_TEMPLATE.md` has the checklist.
 - Branch names are `<type>/<short-name>` in lowercase kebab-case: `feat` (new behavior), `fix` (bug fix) or `chore` (anything else). For issue work the name starts with the issue number: `feat/<n>-short-slug`.
 - The pull request body starts with `Closes #<n>`; one pull request closes one issue.
 - Code, tools, docs and ADRs are in English.
