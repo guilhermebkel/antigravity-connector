@@ -398,7 +398,7 @@ pnpm check   # typecheck, lint, quality, tests and build
 
 The image smoke test is `scripts/image-smoke.sh` (it needs Docker).
 
-A release is started by hand: run the `Release` workflow on `main` and pick `patch`, `minor` or `major` (`none` releases the current version). It requires a green CI on the commit, tags the commit, publishes the GitHub Release and the image to `ghcr.io/guilhermebkel/antigravity-connector`.
+A release is started by hand: run the `Release` workflow on `main` and pick `patch`, `minor` or `major` (`none` releases the current version). It requires a green CI on the commit, tags the commit, publishes the GitHub Release, the image to `ghcr.io/guilhermebkel/antigravity-connector` and the landing page (`site/`). A change to `site/` alone is published by the next release.
 
 ---
 

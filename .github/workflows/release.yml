@@ -1,8 +1,9 @@
 name: Release
 
 # Why: a release is started by hand on main, so the version number is chosen by a person and the tag, the image, the
-# GitHub Release and the version on the landing page all come from one commit. Same shape as better-caprover-mcp,
-# without the npm package: this project is a private Docker server, not a package.
+# GitHub Release and the landing page (published by the pages job from the same tag, with the version on it) all come
+# from one commit. Same shape as better-caprover-mcp, without the npm package: this project is a private Docker server,
+# not a package. A push that only changes site/ does not publish the landing page: a release does.
 on:
   workflow_dispatch:
     inputs:
@@ -126,12 +127,6 @@ jobs:
           else
             gh release create "v$VERSION" --title "v$VERSION" --generate-notes --verify-tag
           fi
-      # Why: a push made with the workflow token does not start other workflows, so the landing page is published on purpose.
-      - name: Publish the landing page with the new version
-        if: env.IS_TAGGED != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref main
 
   image:
     needs: release
@@ -165,3 +160,31 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  # Why: the landing page is the static folder site/ at the release tag, so the page always shows the version of the release that published it. It runs on every release run, also a resume with none (the tag exists already), because a push made with the workflow token does not start other workflows.
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      # Why: deploy-pages lists the artifacts right after the upload and sometimes sees none ("Found 0 artifact(s)"); a short wait lets the list catch up.
+      - run: sleep 10
+      - id: deployment
+        uses: actions/deploy-pages@v4
