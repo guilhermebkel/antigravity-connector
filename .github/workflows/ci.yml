@@ -45,6 +45,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm quality
+      - run: pnpm check:tool-docs
 
   unit:
     runs-on: ubuntu-latest

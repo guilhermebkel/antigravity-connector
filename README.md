@@ -238,7 +238,21 @@ The setup is in [Quick start](#3-connect-your-ai). This section says what each d
 
 ### MCP tools (`/mcp`)
 
-Any MCP client that supports Streamable HTTP can use them: it sends the URL and the `Authorization: Bearer <API_KEY>` header. The tools are `web_search`, `generate_image`, `transcribe_audio`, `analyse_video`, `create_upload_link`, `research`, `browse`, `get_result`, `check_usage`, `check_auth` and `set_auth`.
+Any MCP client that supports Streamable HTTP can use them: it sends the URL and the `Authorization: Bearer <API_KEY>` header. The server has <!-- tools:count -->11<!-- /tools:count --> tools:
+
+<!-- tools:list -->
+- `web_search`
+- `generate_image`
+- `transcribe_audio`
+- `analyse_video`
+- `create_upload_link`
+- `research`
+- `browse`
+- `get_result`
+- `check_usage`
+- `check_auth`
+- `set_auth`
+<!-- /tools:list -->
 
 The `web_search` tool returns a short answer with links. A search takes about 20 to 45 seconds and counts against `DAILY_LIMIT_SEARCH`.
 

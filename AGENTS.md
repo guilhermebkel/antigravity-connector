@@ -1,6 +1,6 @@
 # antigravity-connector
 
-A personal Docker server, run on the owner's VPS behind HTTPS (Caddy), that exposes the owner's Google AI Pro subscription through two doors in one Node process: an OpenAI-compatible API under `/v1` and an MCP server (Streamable HTTP) under `/mcp`. Every call spawns the official Antigravity CLI, `agy`. The server has no web page; the landing page is a separate static folder (`site/`, ADR 0011). Vocabulary is in `GLOSSARY.md`; decisions are in `docs/adr/`; planned work is in GitHub issues (the execution order is the roadmap issue; the project brief is issue #1).
+A personal Docker server, run on the owner's VPS behind HTTPS (Caddy), that exposes the owner's Google AI Pro subscription through two doors in one Node process: an OpenAI-compatible API under `/v1` and an MCP server (Streamable HTTP) under `/mcp` with <!-- tools:count -->11<!-- /tools:count --> tools. Every call spawns the official Antigravity CLI, `agy`. The server has no web page; the landing page is a separate static folder (`site/`, ADR 0011). Vocabulary is in `GLOSSARY.md`; decisions are in `docs/adr/`; planned work is in GitHub issues (the execution order is the roadmap issue; the project brief is issue #1).
 
 ## Layout
 
@@ -31,6 +31,7 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
     pnpm lint:fix
     pnpm quality       # knip, jscpd, dpdm (cycles per package)
     pnpm build
+    pnpm check:tool-docs # fails when README.md or AGENTS.md state a number or names of MCP tools that packages/mcp/src/Tools does not have
     pnpm check:changed # what the branch changed against origin/main (run before a commit)
     pnpm check         # everything (CI runs it, split in parallel jobs)
 
@@ -44,7 +45,9 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
 | Domain terms or an ADR | `docs/agents/domain.md`, `GLOSSARY.md`, `docs/adr/` | — |
 | Writing or changing code | `docs/code-standards.md` | — |
 | Writing or changing tests | `docs/test-standards.md` | `pnpm test:changed` |
-| Adding or changing an MCP tool | `docs/mcp-standards.md`, `docs/code-standards.md` ("Boundaries and security") | `pnpm test` |
+| Adding or changing an MCP tool | `docs/mcp-standards.md`, `docs/code-standards.md` ("Boundaries and security") | `pnpm test`, `pnpm check:tool-docs` |
+| A tool or field description, the server instructions or an error message | `docs/prompt-standards.md`, `docs/mcp-standards.md` | `pnpm test` |
+| Releasing | `docs/product/releasing.md` | — |
 | Running or spawning `agy` | `docs/adr/0003-shell-out-to-agy-instead-of-using-the-token.md`, the brief in issue #1 | — |
 | Before committing | `docs/code-standards.md` ("Before committing"), `.github/PULL_REQUEST_TEMPLATE.md` | `pnpm check:changed` |
 | Full verification (CI gate) | `.github/PULL_REQUEST_TEMPLATE.md` | `pnpm check` |
