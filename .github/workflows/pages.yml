@@ -3,7 +3,7 @@ name: Pages
 # Why: the landing page is the static folder `site/`; it is published to GitHub Pages on its own, and a release publishes it again with the new version.
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - site/**
       - .github/workflows/pages.yml
@@ -21,6 +21,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

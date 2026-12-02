@@ -64,7 +64,7 @@ An issue gets `ready-for-agent` only when all of this is true:
 
 1. `gh issue view <n> --comments`. Read the whole issue, its linked ADRs, `GLOSSARY.md` and `AGENTS.md`.
 2. Check `Blocked by`. If a blocker is open, stop and say so.
-3. Branch from `master` as `<type>/<n>-short-slug`, where `<type>` is `feat`, `fix` or `chore` (`feat/12-short-slug` for issue 12). Assign yourself when you can.
+3. Branch from `main` as `<type>/<n>-short-slug`, where `<type>` is `feat`, `fix` or `chore` (`feat/12-short-slug` for issue 12). Assign yourself when you can.
 4. Do the scope in order. Tick the checklist in the issue as items land.
 5. Choose the level of each test by "Which level" in `docs/test-standards.md`. The issue says what to prove, not how; if the level is not obvious, say in the pull request which one you chose and why.
 6. Open the pull request with `Closes #<n>` as the first line of the body and follow `.github/PULL_REQUEST_TEMPLATE.md`.

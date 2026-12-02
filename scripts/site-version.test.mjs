@@ -20,6 +20,14 @@ describe("applySiteVersion()", () => {
     ].join("\n"));
   });
 
+  it("keeps the spacing of minified structured data", () => {
+    const minified = "<p>Version 0.1.0, page updated <time datetime=\"2026-10-31\">October 31, 2026</time>.</p>{\"softwareVersion\":\"0.1.0\",\"dateModified\":\"2026-10-31\"}";
+
+    const updated = applySiteVersion(minified, "0.2.0", NOW);
+
+    expect(updated).toContain("{\"softwareVersion\":\"0.2.0\",\"dateModified\":\"2026-12-03\"}");
+  });
+
   it("fails loudly when the page lost the footer", () => {
     expect(() => applySiteVersion("<p>no footer</p>", "0.2.0", NOW)).toThrow(
       "site/index.html has no version footer, softwareVersion or dateModified to update",

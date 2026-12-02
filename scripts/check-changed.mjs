@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { ensureDeps } from "./ensure-deps.mjs";
 
-const BASE_REF = "origin/master";
+const BASE_REF = "origin/main";
 
 // Why: a change here can break any file, so the changed-files run proves nothing and the full check runs.
 const SHARED_ROOT_PREFIXES = ["tsconfig", "lint-staged.config", "scripts/", ".github/", "packages/protocol/", "packages/tooling/"];

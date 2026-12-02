@@ -1,6 +1,6 @@
 name: Release
 
-# Why: a release is started by hand on master, so the version number is chosen by a person and the tag, the image, the
+# Why: a release is started by hand on main, so the version number is chosen by a person and the tag, the image, the
 # GitHub Release and the version on the landing page all come from one commit. Same shape as better-caprover-mcp,
 # without the npm package: this project is a private Docker server, not a package.
 on:
@@ -14,13 +14,57 @@ on:
         options: [patch, minor, major, none]
 
 concurrency:
-  group: master-writes
+  group: main-writes
   cancel-in-progress: false
 
 jobs:
+  # Why: the release does not run the checks again. It only requires that CI passed on the commit being released (the latest one that is not a release commit), so a red or unfinished CI stops the release before anything is deployed or published.
+  ci-green:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Require a green CI on the commit being released
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits?sha=${GITHUB_SHA}&per_page=20" \
+            --jq '[.[] | select(.commit.message | test("^(chore\\(release\\)|release): ") | not)][0].sha')
+          if [ -z "$sha" ] || [ "$sha" = "null" ]; then
+            echo "No commit to check." >&2
+            exit 1
+          fi
+          echo "Checking CI on ${sha}"
+          status="null"
+          conclusion="null"
+          for attempt in $(seq 1 40); do
+            result=$(gh run list --workflow ci.yml --commit "$sha" --event push --limit 1 --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"' || true)
+            status=${result%% *}
+            conclusion=${result#* }
+            if [ "$status" = "completed" ]; then
+              break
+            fi
+            if [ "$status" = "null" ] && [ "$attempt" -ge 4 ]; then
+              break
+            fi
+            echo "CI on ${sha}: ${status}; waiting"
+            sleep 30
+          done
+          if [ "$conclusion" != "success" ]; then
+            echo "CI is not green on ${sha} (status: ${status}, conclusion: ${conclusion}). Fix or re-run CI, then release again." >&2
+            exit 1
+          fi
+
   release:
-    if: github.ref == 'refs/heads/master'
+    needs: ci-green
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: write
       actions: write
@@ -62,8 +106,6 @@ jobs:
       - name: Set the version and the date on the landing page
         if: env.IS_TAGGED != 'true'
         run: node scripts/site-version.mjs "$VERSION"
-      - name: Check everything the release ships
-        run: pnpm check
       - name: Commit, tag and push
         if: env.IS_TAGGED != 'true'
         run: |
@@ -74,7 +116,7 @@ jobs:
             git commit -m "release: v$VERSION [skip ci]"
           fi
           git tag -a "v$VERSION" -m "v$VERSION"
-          git push origin HEAD:master "v$VERSION"
+          git push origin HEAD:main "v$VERSION"
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -89,11 +131,12 @@ jobs:
         if: env.IS_TAGGED != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref master
+        run: gh workflow run pages.yml --ref main
 
   image:
     needs: release
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write

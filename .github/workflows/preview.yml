@@ -3,7 +3,7 @@ name: Branch image
 # Why: a push to a branch publishes its image as ghcr.io/<owner>/antigravity-connector:<branch>, so the branch can be tested as a container before a release. Deleting the branch deletes that tag. The release tags (semver and latest) are never written here.
 on:
   push:
-    branches-ignore: [master]
+    branches-ignore: [main]
   delete:
   workflow_dispatch:
     inputs:
@@ -28,6 +28,7 @@ jobs:
   deploy:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.action == 'deploy')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -71,6 +72,7 @@ jobs:
     needs: deploy
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: write
@@ -104,6 +106,7 @@ jobs:
   remove:
     if: (github.event_name == 'delete' && github.event.ref_type == 'branch') || (github.event_name == 'workflow_dispatch' && inputs.action == 'delete')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       packages: write
     env:
