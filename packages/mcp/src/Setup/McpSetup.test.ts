@@ -82,6 +82,20 @@ describe("McpSetup", () => {
     expect(typeof webSearch?.outputSchema).toBe("object");
   });
 
+  it("AC1: tools/list offers exactly the eleven tools, and each one has an input and an output schema", async () => {
+    harness = await startHarness();
+    client = await connectClient(harness.address);
+    const { tools } = await client.listTools();
+    expect(tools.map((tool) => tool.name).sort()).toStrictEqual([
+      "analyse_video", "browse", "check_auth", "check_usage", "create_upload_link", "generate_image",
+      "get_result", "research", "set_auth", "transcribe_audio", "web_search",
+    ]);
+    for (const tool of tools) {
+      expect(typeof tool.inputSchema).toBe("object");
+      expect(typeof tool.outputSchema).toBe("object");
+    }
+  });
+
   it("AC2: web_search returns structured content with answer and sources, and the same data as text", async () => {
     harness = await startHarness();
     client = await connectClient(harness.address);

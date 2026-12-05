@@ -2,6 +2,7 @@ import { ErrorCode, McpError, type Tool } from "@modelcontextprotocol/sdk/types.
 import { afterEach, describe, expect, it } from "vitest";
 import { StubRuntimeUtil, type StubRunResult } from "@antigravity-connector/core";
 import { McpHarnessUtil, type McpHarness } from "@antigravity-connector/mcp/Testing/McpHarnessUtil.ts";
+import { PngSignatureUtil } from "@antigravity-connector/mcp/Testing/PngSignatureUtil.ts";
 
 const PNG_BYTES = new Uint8Array(Buffer.from("89504e470d0a1a0a0000000d", "hex"));
 const LONG_REPORT = `Intro https://example.com/one\n\n${"x".repeat(19990)}\n\ntail https://example.org/two`;
@@ -17,6 +18,7 @@ type ResearchOutput = {
 type ImageContent = {
   type: "text" | "image";
   mimeType?: string;
+  data?: string;
 };
 
 let harness: McpHarness | undefined;
@@ -105,7 +107,10 @@ describe("browse over MCP", () => {
     await client.close();
     const content = (result as { content: ImageContent[] }).content;
 
-    expect(content.some((item) => item.type === "image" && item.mimeType === "image/png")).toBe(true);
+    const block = content.find((item) => item.type === "image");
+    expect(block?.mimeType).toBe("image/png");
+    const bytes = Buffer.from(block?.data ?? "", "base64");
+    expect(PngSignatureUtil.hasPngSignature(bytes)).toBe(true);
     expect(result.structuredContent).toMatchObject({ hasScreenshot: true });
   });
 });

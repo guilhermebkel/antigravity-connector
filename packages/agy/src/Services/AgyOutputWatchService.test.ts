@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import type { ChildProcess } from "node:child_process";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgyRunResult } from "@antigravity-connector/agy/Protocols/AgyRunnerProtocol.ts";
 import { AgyOutputWatchService } from "@antigravity-connector/agy/Services/AgyOutputWatchService.ts";
 
@@ -16,8 +16,7 @@ const FILE_NAME = "output.png";
 const PROMPT = "private-marker-9913 draw a cat";
 const TIMING = { pollMs: 20, resultGraceMs: 200, afterResultWaitMs: 500, stopDelayMs: 300 };
 const TIMEOUT_MS = 5000;
-const QUIET_PERIOD_MS = 120;
-const SETTLE_MS = 60;
+const LOGIN_LINE = "Authentication required. Please visit the URL to log in.";
 const INIT_LINE = JSON.stringify({ event: "init", conversation_id: "conversation-1", init: { cwd: "/tmp", tools: [] } });
 const RESULT_LINE = JSON.stringify({
   event: "result",
@@ -37,7 +36,17 @@ type StubStreams = {
 
 type StubChild = ChildProcess & StubStreams;
 
-const sleep = (milliseconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const waitForEvents = (): Promise<void> => new Promise((resolve) => {
+  setImmediate(resolve);
+});
+
+const captureStdin = (child: StubChild): (() => string) => {
+  let text = "";
+  child.stdin.on("data", (chunk: Buffer) => {
+    text += chunk.toString();
+  });
+  return () => text;
+};
 
 const buildStubChild = (): StubChild => {
   const streams: StubStreams = { stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough() };
@@ -87,19 +96,23 @@ afterEach(() => {
 describe("AgyOutputWatchService", () => {
   it("writes the prompt to stdin only after agy sent its init event, so a login prompt never reads it", async () => {
     const child = buildStubChild();
+    const stdinText = captureStdin(child);
     const run = startWatching(child);
 
-    await sleep(QUIET_PERIOD_MS);
-    const beforeInit: unknown = child.stdin.read();
+    child.stdout.write(`${LOGIN_LINE}\n`);
+    // Why: a check that nothing was written yet waits for the stream events to drain, not for a time.
+    await waitForEvents();
+    const beforeInit = stdinText();
     child.stdout.write(`${INIT_LINE}\n`);
-    await sleep(SETTLE_MS);
-    const chunk: unknown = child.stdin.read();
-    const written = String(chunk);
+    await vi.waitFor(() => {
+      expect(stdinText()).not.toBe("");
+    });
+    const written = stdinText();
     writePng();
     child.stdout.write(`${RESULT_LINE}\n`);
     const result = await run;
 
-    expect(beforeInit).toBeNull();
+    expect(beforeInit).toBe("");
     expect(JSON.parse(written)).toMatchObject({ event: "user", message: { content: PROMPT } });
     expect(Buffer.from(result.outputFiles[FILE_NAME] ?? new Uint8Array()).equals(PNG_BYTES)).toBe(true);
     expect(result.envelope.response).toBe("done");
@@ -109,10 +122,10 @@ describe("AgyOutputWatchService", () => {
     const child = buildStubChild();
     const run = startWatching(child);
 
+    const stdinText = captureStdin(child);
     child.stdout.write(`${INIT_LINE}\n${INIT_LINE}\n`);
-    await sleep(SETTLE_MS);
-    const chunk: unknown = child.stdin.read();
-    const written = String(chunk);
+    await waitForEvents();
+    const written = stdinText();
     writePng();
     child.stdout.write(`${RESULT_LINE}\n`);
     await run;
@@ -125,7 +138,6 @@ describe("AgyOutputWatchService", () => {
     const run = startWatching(child);
 
     child.stdout.write(`${INIT_LINE}\n`);
-    await sleep(SETTLE_MS);
     child.stdout.write(`${buildSubagentLine("ACTIVE")}\n`);
     child.stdout.write(`${buildSubagentLine("DONE")}\n`);
     writePng();

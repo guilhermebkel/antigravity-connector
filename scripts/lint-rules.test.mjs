@@ -17,6 +17,8 @@ const AGY_FILE = "packages/agy/src/Adapters/AgyRunAdapter.ts";
 const NO_CHILD_PROCESS = "local(no-child-process-outside-agy)";
 const PACKAGE_BOUNDARIES = "local(package-boundaries)";
 const GEMINI_DIR = [".", "gemini"].join("");
+const TEST_FILE = "packages/core/src/Services/QueueService.test.ts";
+const NO_PROCESS_ENV = "local(no-process-env)";
 
 const writeConfig = () => {
   const configText = readFileSync(join(ROOT, CONFIG_FILE), "utf8");
@@ -56,13 +58,18 @@ const FAILING_EXAMPLES = [
   ["the mcp package importing agy", MCP_FILE, "import { runAgy } from \"@antigravity-connector/agy\";\nexport const make = runAgy;\n", PACKAGE_BOUNDARIES],
   ["the mcp package importing the api package", MCP_FILE, "import { api } from \"@antigravity-connector/api\";\nexport const make = api;\n", PACKAGE_BOUNDARIES],
   ["a deep import into another package", API_FILE, "import { QueueService } from \"@antigravity-connector/core/Services/QueueService.ts\";\nexport const make = QueueService;\n", PACKAGE_BOUNDARIES],
-  ["process.env outside EnvUtil", SERVICE_FILE, "export const key = process.env.API_KEY;\n", "local(no-process-env)"],
+  ["process.env outside EnvUtil", SERVICE_FILE, "export const key = process.env.API_KEY;\n", NO_PROCESS_ENV],
   ["a file whose name lacks the folder suffix", "packages/core/src/Services/Queue.ts", "export const ONE = 1;\n", "local(file-suffix)"],
   ["a relative parent import", SERVICE_FILE, "import { Other } from \"../Utils/OtherUtil.ts\";\nexport const make = Other;\n", RESTRICTED_IMPORT],
   ["a relative import in the same folder", SERVICE_FILE, "import { Other } from \"./OtherService.ts\";\nexport const make = Other;\n", RESTRICTED_IMPORT],
   ["console in production code", SERVICE_FILE, "export const log = () => { console.log(\"x\"); };\n", "eslint(no-console)"],
   ["a vitest matcher that asserts nothing exact", "packages/core/src/Utils/EnvUtil.test.ts", "import { expect, it } from \"vitest\";\nit(\"a\", () => { expect(1).toBeTruthy(); });\n", "vitest(no-restricted-matchers)"],
   ["a floating promise", SERVICE_FILE, "export const run = async () => { Promise.resolve(1); };\n", "typescript(no-floating-promises)"],
+  ["an env import outside EnvUtil", SERVICE_FILE, "import { env } from \"node:process\";\nexport const key = env.API_KEY;\n", NO_PROCESS_ENV],
+  ["a focused test", TEST_FILE, "import { it } from \"vitest\";\nit.only(\"works\", () => {});\n", "local(no-focused-or-skipped-tests)"],
+  ["a clock read in a test", TEST_FILE, "import { it } from \"vitest\";\nit(\"works\", () => { Date.now(); });\n", "local(no-nondeterminism-in-tests)"],
+  ["an empty catch in a test", TEST_FILE, "import { it } from \"vitest\";\nit(\"works\", () => { try { run(); } catch { } });\n", "local(no-empty-catch-in-tests)"],
+  ["a fixed wait in a test", TEST_FILE, "import { it } from \"vitest\";\nit(\"works\", async () => { await new Promise((r) => setTimeout(r, 300)); });\n", "local(no-fixed-sleep-in-tests)"],
 ];
 
 describe("pnpm lint, Oxlint side", () => {

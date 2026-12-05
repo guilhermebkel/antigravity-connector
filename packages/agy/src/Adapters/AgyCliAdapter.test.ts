@@ -501,6 +501,7 @@ describe("AgyCliAdapter output watching", () => {
   it("fails with AgyAbortedError when the caller aborts a run that hangs", async () => {
     const controller = new AbortController();
     const run = buildWatchAdapter().run(buildRequest("[[fake-agy:watch-hang]] draw", WATCH_PROFILE), controller.signal);
+    // Why: the fake agy hangs for good, so the abort is a deadline the run cannot outlive, not a wait for a condition.
     setTimeout(() => {
       controller.abort();
     }, 100);

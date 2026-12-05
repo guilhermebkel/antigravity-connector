@@ -16,15 +16,16 @@
     "lint:oxlint": "oxlint --type-aware",
     "lint:eslint": "eslint --cache --cache-strategy content",
     "quality": "knip && jscpd && turbo run cycles",
-    "test": "vitest run",
+    "test": "vitest run --reporter=default --reporter=json --outputFile.json=.vitest/unit.json",
     "test:changed": "node scripts/test-changed.mjs",
     "ensure-deps": "node scripts/ensure-deps.mjs",
     "lint-staged": "lint-staged",
     "check:tool-docs": "node scripts/check-tool-docs.mjs",
     "check:changed": "node scripts/check-changed.mjs",
-    "check": "pnpm ensure-deps && pnpm typecheck && pnpm lint && pnpm quality && pnpm check:tool-docs && pnpm test && pnpm build && pnpm test:e2e && pnpm smoke",
+    "check": "pnpm ensure-deps && pnpm typecheck && pnpm lint && pnpm quality && pnpm check:tool-docs && pnpm test && pnpm check:pyramid && pnpm build && pnpm test:e2e && pnpm smoke",
     "test:e2e": "vitest run --config vitest.e2e.config.mjs",
-    "smoke": "node scripts/mcp-smoke.mjs"
+    "smoke": "node scripts/mcp-smoke.mjs",
+    "check:pyramid": "node scripts/check-pyramid.mjs"
   },
   "devDependencies": {
     "@ai-sdk/openai-compatible": "^3.0.92",

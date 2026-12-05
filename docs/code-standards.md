@@ -52,7 +52,7 @@ How code in this repository is written. `pnpm lint` enforces the rules marked **
 
 ## Boundaries and security
 
-- **Environment variables (lint: `local/no-process-env`).** `process.env` is read only in `EnvUtil`, validated with Zod at startup.
+- **Environment variables (lint: `local/no-process-env`).** `process.env` is read only in `EnvUtil`, validated with Zod at startup. Importing `env` from `node:process` is the same read and fails the same rule.
 - **Validate at the edge.** Input is parsed where it enters: the environment, request bodies, tool inputs, and every line `agy` prints. Code past the edge trusts its types.
 - **Rules that cannot fail live in code (review, plus a test each).** Authentication, the loopback bind, the queue, the daily limits and redaction are enforced in code, never only in a prompt or a doc.
 - **A run is contained (review, plus a test).** Every `agy` run uses a fresh empty temporary directory, a timeout that kills the process, and removes the directory afterwards.

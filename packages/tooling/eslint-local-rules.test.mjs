@@ -12,6 +12,8 @@ const PROTOCOL_FILE = "src/Protocols/ChatProtocol.ts";
 const CHAT_SCHEMA_FILE = "src/Schemas/ChatSchema.ts";
 const SERVICE_FILE = "src/Services/ChatService.ts";
 const TIME_UTIL_FILE = "src/Utils/TimeUtil.ts";
+const TEST_FILE_PATH = "packages/core/src/Services/QueueService.test.ts";
+const HARNESS_PATH = "scripts/harness/ServerProcess.mjs";
 const UNTYPED_MAP_CODE = "const KIND_TO_SIZE = { a: 1, b: 2 };";
 
 const ruleTester = new RuleTester({ languageOptions: { ecmaVersion: 2024, sourceType: "module" } });
@@ -604,7 +606,7 @@ ruleTester.run("no-gemini-path", localRules.rules["no-gemini-path"], {
   invalid: [
     { name: "a string with the credentials folder", filename: CORE_FILE, code: `export const folder = "~/${GEMINI_DIR}/antigravity-cli";`, errors: [{ messageId: "path" }] },
     { name: "a template with the credentials folder", filename: AGY_FILE, code: `export const folder = (home) => \`\${home}/${GEMINI_DIR}\`;`, errors: [{ messageId: "path" }] },
-    { name: "a test file is covered too", filename: "packages/core/src/Services/QueueService.test.ts", code: `export const folder = "${GEMINI_DIR}";`, errors: [{ messageId: "path" }] },
+    { name: "a test file is covered too", filename: TEST_FILE_PATH, code: `export const folder = "${GEMINI_DIR}";`, errors: [{ messageId: "path" }] },
   ],
 });
 
@@ -637,7 +639,70 @@ ruleTester.run("no-process-env", localRules.rules["no-process-env"], {
   ],
   invalid: [
     { name: "a service reads process.env", filename: CORE_FILE, code: "export const key = process.env.API_KEY;", errors: [{ messageId: "env" }] },
-    { name: "a test reads process.env", filename: "packages/core/src/Services/QueueService.test.ts", code: "export const key = process.env;", errors: [{ messageId: "env" }] },
+    { name: "a test reads process.env", filename: TEST_FILE_PATH, code: "export const key = process.env;", errors: [{ messageId: "env" }] },
     { name: "a route destructures process.env", filename: API_FILE, code: "const { API_KEY } = process.env;\nexport const key = API_KEY;", errors: [{ messageId: "env" }] },
+  ],
+});
+
+ruleTester.run("no-process-env import", localRules.rules["no-process-env"], {
+  valid: [
+    { name: "a module that imports other names from node:process", filename: CORE_FILE, code: "import { argv } from \"node:process\"; export const first = argv;" },
+    { name: "EnvUtil imports env", filename: "packages/core/src/Utils/EnvUtil.ts", code: "import { env } from \"node:process\"; export const readEnv = () => env;" },
+  ],
+  invalid: [
+    { name: "a service imports env from node:process", filename: CORE_FILE, code: "import { env } from \"node:process\"; export const key = env.API_KEY;", errors: [{ messageId: "env" }] },
+    { name: "a test imports env from process", filename: TEST_FILE_PATH, code: "import { env as inherited } from \"process\"; export const path = inherited.PATH;", errors: [{ messageId: "env" }] },
+  ],
+});
+
+ruleTester.run("no-focused-or-skipped-tests", localRules.rules["no-focused-or-skipped-tests"], {
+  valid: [
+    { name: "a plain test", filename: TEST_FILE_PATH, code: "it(\"works\", () => {});" },
+    { name: "a skipped test in production code is not a test file", filename: CORE_FILE, code: "it.only(\"x\", () => {});" },
+  ],
+  invalid: [
+    { name: "it.only", filename: TEST_FILE_PATH, code: "it.only(\"works\", () => {});", errors: [{ messageId: "focused" }] },
+    { name: "describe.skip", filename: TEST_FILE_PATH, code: "describe.skip(\"suite\", () => {});", errors: [{ messageId: "focused" }] },
+    { name: "test.fixme in a harness file", filename: HARNESS_PATH, code: "test.fixme(\"flaky\", () => {});", errors: [{ messageId: "focused" }] },
+    { name: "xit", filename: TEST_FILE_PATH, code: "xit(\"works\", () => {});", errors: [{ messageId: "focused" }] },
+  ],
+});
+
+ruleTester.run("no-nondeterminism-in-tests", localRules.rules["no-nondeterminism-in-tests"], {
+  valid: [
+    { name: "a fixed timestamp", filename: TEST_FILE_PATH, code: "const now = new Date(\"2026-01-01T00:00:00Z\");" },
+    { name: "a clock passed as a reference, not called", filename: TEST_FILE_PATH, code: "const options = { clock: Date.now };" },
+    { name: "a hidden rule with a Why comment above", filename: HARNESS_PATH, code: "// Why: the server is a separate process, so its deadline is real time.\nconst deadline = Date.now() + 1;" },
+    { name: "production code may read the clock", filename: CORE_FILE, code: "export const now = () => Date.now();" },
+  ],
+  invalid: [
+    { name: "Date.now in a test", filename: TEST_FILE_PATH, code: "const started = Date.now();", errors: [{ messageId: "clock" }] },
+    { name: "new Date without arguments", filename: TEST_FILE_PATH, code: "const now = new Date();", errors: [{ messageId: "clock" }] },
+    { name: "Math.random in a harness file", filename: HARNESS_PATH, code: "const id = Math.random();", errors: [{ messageId: "clock" }] },
+    { name: "performance.now in a test", filename: TEST_FILE_PATH, code: "const t = performance.now();", errors: [{ messageId: "clock" }] },
+  ],
+});
+
+ruleTester.run("no-empty-catch-in-tests", localRules.rules["no-empty-catch-in-tests"], {
+  valid: [
+    { name: "a catch that keeps the error", filename: HARNESS_PATH, code: "let last; try { run(); } catch (error) { last = error; }" },
+    { name: "empty catch in production code", filename: CORE_FILE, code: "try { run(); } catch { }" },
+  ],
+  invalid: [
+    { name: "an empty catch in a test", filename: TEST_FILE_PATH, code: "try { run(); } catch { }", errors: [{ messageId: "empty" }] },
+    { name: "a catch with only a comment in a harness file", filename: HARNESS_PATH, code: "try { run(); } catch { // Why: nothing to do\n}", errors: [{ messageId: "empty" }] },
+  ],
+});
+
+ruleTester.run("no-fixed-sleep-in-tests", localRules.rules["no-fixed-sleep-in-tests"], {
+  valid: [
+    { name: "a timer inside a polling loop", filename: TEST_FILE_PATH, code: "for (let i = 0; i < 10; i += 1) { await new Promise((r) => setTimeout(r, 50)); }" },
+    { name: "a kill deadline with a Why comment", filename: HARNESS_PATH, code: "// Why: a kill deadline, not a wait for a condition.\nconst timer = setTimeout(kill, 5000);" },
+    { name: "a sleep in production code", filename: CORE_FILE, code: "export const wait = (ms) => new Promise((r) => setTimeout(r, ms));" },
+  ],
+  invalid: [
+    { name: "a fixed wait in a test", filename: TEST_FILE_PATH, code: "await new Promise((r) => setTimeout(r, 300));", errors: [{ messageId: "sleep" }] },
+    { name: "a sleep helper call in a test", filename: TEST_FILE_PATH, code: "await sleep(300);", errors: [{ messageId: "sleep" }] },
+    { name: "a fixed wait in a harness file", filename: HARNESS_PATH, code: "await new Promise((r) => setTimeout(r, 100));", errors: [{ messageId: "sleep" }] },
   ],
 });

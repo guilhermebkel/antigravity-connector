@@ -31,11 +31,19 @@ A bug found at a high level is first reproduced in a lower-level test, then fixe
 - **No vacuous passes.** An assertion that something never appears passes on empty output too: first assert there was something to check.
 - **One behavior per test, named by the behavior,** in the domain's words (`GLOSSARY.md`): "refuses a call over the daily limit", "keeps waiting calls in order".
 
+## The pyramid
+
+The goal is 80% unit, 15% integration and 5% end-to-end cases, and an end-to-end case that cannot be flaky. `pnpm check:pyramid` counts the executed cases: the unit ones from the JSON report that `pnpm test` writes to `.vitest/unit.json`, the end-to-end ones (files named `*.e2e.test.mjs`) from `vitest list`, which starts nothing. It fails when the end-to-end share is above `maxE2eShare` in `scripts/pyramid.json`, and prints a notice above `goalE2eShare`. The limit can only be lowered.
+
+An end-to-end case moves down only with a lower test that breaks when the behavior breaks: write the lower test, break the code to see it fail, restore the code, then remove the end-to-end case.
+
 ## Test code stays simple
 
 - **No logic in the test body (lint).** No `if` or `try` deciding which assertion runs. Cases that differ only in data are rows of `it.each`.
 - **Same rules as the code (lint).** Complexity, nesting, parameters, nested calls and duplication apply to tests. Exemptions: magic numbers, external key spelling and `!`.
-- **Wait for the condition, never for time (review).** Use `expect.poll`, `vi.waitFor` or a fake timer, never a fixed sleep.
+- **Wait for the condition, never for time (lint: `local/no-fixed-sleep-in-tests`).** Use `expect.poll`, `vi.waitFor` or a fake timer, never a fixed sleep. A timer inside a polling loop is allowed; a hidden rule that needs a timer takes a `Why:` comment above it.
+- **No clock, no random, no swallowed error (lint: `local/no-nondeterminism-in-tests`, `local/no-empty-catch-in-tests`).** A test does not read `Date.now()`, `new Date()`, `Math.random()` or `performance.now()`; it passes the value in. A catch keeps or asserts the error.
+- **No focused or skipped tests (lint: `local/no-focused-or-skipped-tests`).** `.only`, `.skip` and `.fixme` fail the lint in test files and in `scripts/harness`.
 - **Clean structure (lint).** No skipped, focused, commented-out or duplicated tests; hooks at the top of their block.
 
 ## Real code, doubles only at the edges

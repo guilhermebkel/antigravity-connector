@@ -10,6 +10,14 @@ import { EnvUtil, type Env } from "@antigravity-connector/core";
 import { ServerSetup, type RunningServer } from "@antigravity-connector/server/Setup/ServerSetup.ts";
 
 const API_KEY = "test-api-key-0123456789abcdef";
+const JSON_HEADERS = { "content-type": "application/json" };
+const SAY_HELLO = "Say hello in one word.";
+const MODEL = "gemini-3.8-flash";
+const SAY_HELLO_BODY = { model: MODEL, messages: [{ role: "user", content: SAY_HELLO }] };
+type ChatBody = {
+  choices: { message: { content: string } }[];
+  usage: { total_tokens: number };
+};
 const FAKE_AGY = resolve(import.meta.dirname, "../../../../packages/agy/src/Testing/FakeAgy.mjs");
 const FIXTURES_DIRECTORY = resolve(import.meta.dirname, "../../../../packages/protocol/src/Testing/fixtures");
 const CHAT_FIXTURE = join(FIXTURES_DIRECTORY, "chatEnvelope.json");
@@ -150,8 +158,8 @@ describe("the two doors on the server", () => {
     );
     const apiCall = postJson(
       `${started.address}${CHAT_PATH}`,
-      { "content-type": "application/json", "authorization": `Bearer ${API_KEY}` },
-      { model: "gemini-3.8-flash", messages: [{ role: "user", content: "Say hello in one word." }] },
+      { ...JSON_HEADERS, authorization: `Bearer ${API_KEY}` },
+      SAY_HELLO_BODY,
     );
     await Promise.all([mcpCall, apiCall]);
     const logText = readFileSync(logPath, "utf8");
@@ -166,6 +174,33 @@ describe("the two doors on the server", () => {
     expect(maxOpenRuns).toBe(1);
   });
 
+  it("a non-streaming chat through the real routes returns the fixture answer and its usage", async () => {
+    const started = await startServer(buildEnv());
+    running = started.server;
+    const expected = JSON.parse(readFileSync(CHAT_FIXTURE, "utf8")) as {
+      response: string;
+      usage: { total_tokens: number };
+    };
+    const response = await postJson(`${started.address}${CHAT_PATH}`, {
+      "content-type": "application/json",
+      "authorization": `Bearer ${API_KEY}`,
+    }, SAY_HELLO_BODY);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as ChatBody;
+    expect(body.choices[0]?.message.content).toBe(expected.response);
+    expect(body.usage.total_tokens).toBe(expected.usage.total_tokens);
+  });
+
+  it("a chat request without the bearer is refused with 401 on the real route", async () => {
+    const started = await startServer(buildEnv());
+    running = started.server;
+    const response = await postJson(`${started.address}${CHAT_PATH}`, { "content-type": "application/json" }, {
+      model: MODEL,
+      messages: [{ role: "user", content: SAY_HELLO }],
+    });
+    expect(response.status).toBe(401);
+  });
+
   it("the AI SDK openai-compatible provider gets the answer and usage from /v1", async () => {
     const started = await startServer(buildEnv());
     running = started.server;
@@ -178,7 +213,7 @@ describe("the two doors on the server", () => {
       baseURL: `${started.address}/v1`,
       apiKey: API_KEY,
     });
-    const result = await generateText({ model: provider("gemini-3.8-flash"), prompt: "Say hello in one word." });
+    const result = await generateText({ model: provider(MODEL), prompt: "Say hello in one word." });
     expect(result.text).toBe(expected.response);
     expect(result.usage.totalTokens).toBe(expected.usage.total_tokens);
   });

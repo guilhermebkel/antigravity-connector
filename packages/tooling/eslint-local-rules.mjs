@@ -1007,7 +1007,7 @@ const packageBoundaries = {
 const noProcessEnv = {
   meta: {
     type: "problem",
-    messages: { env: "Read environment variables through EnvUtil (packages/core/src/Utils/EnvUtil.ts), the only file that touches process.env." },
+    messages: { env: "Read environment variables through EnvUtil (packages/core/src/Utils/EnvUtil.ts), the only file that touches process.env. Importing env from node:process is the same read." },
   },
   create(context) {
     if (ENV_UTIL_FILE.test(context.filename.replaceAll("\\", "/"))) {
@@ -1017,6 +1017,122 @@ const noProcessEnv = {
       "MemberExpression[object.name='process'][property.name='env'][computed=false]"(node) {
         context.report({ node, messageId: "env" });
       },
+      "ImportDeclaration[source.value=/^(node:)?process$/] > ImportSpecifier[imported.name='env']"(node) {
+        context.report({ node, messageId: "env" });
+      },
+    };
+  },
+};
+
+// Why: the unit and harness tests share the flakes this family polices (the clock, random numbers, a swallowed error, a timer used as a wait), so the rules are scoped to these file names.
+const TEST_CODE_FILE = /\.test\.(?:ts|tsx|mjs)$/;
+const HARNESS_FILE = /(?:^|\/)scripts\/harness\/[^/]+\.mjs$/;
+const LOOP_TYPES = new Set(["ForStatement", "ForOfStatement", "ForInStatement", "WhileStatement", "DoWhileStatement"]);
+const WHY_COMMENT = /^\s*Why: \S/;
+const TEST_CALLEE_SELECTOR = "CallExpression[callee.type='MemberExpression'][callee.object.name=/^(it|test|describe)$/][callee.property.name=/^(only|skip|fixme)$/]";
+const SHORT_FOCUS_SELECTOR = "CallExpression[callee.name=/^(fit|fdescribe|xit|xdescribe|xtest)$/]";
+const CLOCK_OR_RANDOM_SELECTOR = ":matches(CallExpression[callee.object.name='Date'][callee.property.name='now'], CallExpression[callee.object.name='Math'][callee.property.name='random'], CallExpression[callee.object.name='performance'][callee.property.name='now'])";
+const NEW_DATE_SELECTOR = "NewExpression[callee.name='Date'][arguments.length=0]";
+const SLEEP_HELPER_SELECTOR = "CallExpression[callee.name='sleep']";
+const SET_TIMEOUT_SELECTOR = "CallExpression[callee.name='setTimeout']";
+
+const isTestCode = (filename) => TEST_CODE_FILE.test(filename) || HARNESS_FILE.test(filename);
+
+const hasWhyAbove = (context, node) => {
+  const line = node.loc.start.line;
+  return context.sourceCode.getAllComments().some((comment) => WHY_COMMENT.test(comment.value)
+    && (comment.loc.end.line === line || comment.loc.end.line === line - 1));
+};
+
+const isInsideLoop = (node) => {
+  for (let ancestor = node.parent; ancestor !== null && ancestor !== undefined; ancestor = ancestor.parent) {
+    if (LOOP_TYPES.has(ancestor.type)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const noFocusedOrSkippedTests = {
+  meta: {
+    type: "problem",
+    messages: { focused: "A focused or skipped test hides the rest of the suite: remove .only, .skip or .fixme, or delete the test." },
+  },
+  create(context) {
+    if (!isTestCode(context.filename.replaceAll("\\", "/"))) {
+      return {};
+    }
+    const report = (node) => context.report({ node, messageId: "focused" });
+    return {
+      [TEST_CALLEE_SELECTOR]: report,
+      [SHORT_FOCUS_SELECTOR]: report,
+    };
+  },
+};
+
+const noNondeterminismInTests = {
+  meta: {
+    type: "problem",
+    messages: { clock: "A test reads the clock or random numbers, so it can pass or fail by chance: pass the value in (a fixed timestamp or a seed). A hidden rule the code must keep needs a Why: comment on the line above." },
+  },
+  create(context) {
+    if (!isTestCode(context.filename.replaceAll("\\", "/"))) {
+      return {};
+    }
+    const report = (node) => {
+      if (!hasWhyAbove(context, node)) {
+        context.report({ node, messageId: "clock" });
+      }
+    };
+    return {
+      [CLOCK_OR_RANDOM_SELECTOR]: report,
+      [NEW_DATE_SELECTOR]: report,
+    };
+  },
+};
+
+const noEmptyCatchInTests = {
+  meta: {
+    type: "problem",
+    messages: { empty: "An empty catch hides the failure: assert on the error, rethrow it, or keep it for the message of the test." },
+  },
+  create(context) {
+    if (!isTestCode(context.filename.replaceAll("\\", "/"))) {
+      return {};
+    }
+    return {
+      "CatchClause"(node) {
+        if (node.body.body.length === 0) {
+          context.report({ node, messageId: "empty" });
+        }
+      },
+    };
+  },
+};
+
+const reportOutsideLoop = (report) => (node) => {
+  if (!isInsideLoop(node)) {
+    report(node);
+  }
+};
+
+const noFixedSleepInTests = {
+  meta: {
+    type: "problem",
+    messages: { sleep: "A test waits for a fixed time: wait for the condition (vi.waitFor, expect.poll, or a fake timer). A timer inside a polling loop is allowed." },
+  },
+  create(context) {
+    if (!isTestCode(context.filename.replaceAll("\\", "/"))) {
+      return {};
+    }
+    const report = (node) => {
+      if (!hasWhyAbove(context, node)) {
+        context.report({ node, messageId: "sleep" });
+      }
+    };
+    return {
+      [SLEEP_HELPER_SELECTOR]: report,
+      [SET_TIMEOUT_SELECTOR]: reportOutsideLoop(report),
     };
   },
 };
@@ -1043,6 +1159,10 @@ export const localRules = {
     "no-gemini-path": noGeminiPath,
     "package-boundaries": packageBoundaries,
     "no-process-env": noProcessEnv,
+    "no-focused-or-skipped-tests": noFocusedOrSkippedTests,
+    "no-nondeterminism-in-tests": noNondeterminismInTests,
+    "no-empty-catch-in-tests": noEmptyCatchInTests,
+    "no-fixed-sleep-in-tests": noFixedSleepInTests,
   },
 };
 
