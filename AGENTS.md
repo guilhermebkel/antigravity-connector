@@ -14,7 +14,7 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
 - `packages/protocol/`: shared types and Zod schemas. Imports no other package.
 - `packages/tooling/`: the shared tsconfig and our local lint rules (`eslint-local-rules.mjs`).
 - `scripts/`: harness scripts and their tests (lint, `check:changed`, architecture and doc-path tests).
-- `site/`: the landing page, a static folder published to GitHub Pages. Not part of the server or the image. `scripts/site-version.mjs` sets its version and date on a release.
+- `site/`: the landing page, a static folder published to GitHub Pages by the `pages` job of the release workflow, from the release tag. A push that only changes `site/` is not published. Not part of the server or the image. `scripts/site-version.mjs` sets its version and date on a release.
 - `design/`: the logo kit and the scripts that generate it (`design/README.md`). Not part of the image or of `pnpm check`.
 - Layers inside a package, from the bottom: `Errors`, `Protocols` (types only), `Schemas` (Zod), `Utils` (static helpers), `Services` (rules; dependencies through the constructor), `Adapters`, `Setup`; `Tools` (MCP tools) and `Routes` (HTTP routes) are the top layers of their packages. `Testing` holds doubles and fixtures; only tests import it. Folders are created when the first file needs them.
 - Every file in a mapped folder ends its name with the folder's name, singular (`QueueService.ts`; lint `local/file-suffix`). One class per file. Tests sit next to the file they test (`*.test.ts`).
@@ -65,7 +65,7 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
 - The pull request body starts with `Closes #<n>`; one pull request closes one issue.
 - Code, tools, docs and ADRs are in English.
 - Only `packages/agy` may import `child_process` (lint `local/no-child-process-outside-agy`). `packages/api` and `packages/mcp` never import `agy` or each other (lint `local/package-boundaries`, and `scripts/architecture.test.mjs` for `package.json`).
-- No source file mentions the credentials folder of the CLI, and the app never reads, copies, logs or forwards the CLI's login token (lint `local/no-gemini-path`).
+- No source file mentions the credentials folder of the CLI, except its pictures folder (`antigravity-cli/brain`), and the app never reads, copies, logs or forwards the CLI's login token (lint `local/no-gemini-path`).
 - Rules that cannot fail (auth, the loopback bind, the queue, the daily limits, redaction) live in code with a test, never only in a prompt or a comment.
 - Private content (prompts, messages, search queries, image bytes, the `API_KEY`) is never logged. Every new output path is redacted and tested with a fake secret.
 - `process.env` is read only in `EnvUtil` (lint `local/no-process-env`). Logs go only through `LogUtil`.

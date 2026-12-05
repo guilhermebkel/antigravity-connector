@@ -67,6 +67,7 @@ describe("the built server, cross-door ordering", () => {
     await Promise.all([chat, search]);
     await client.close();
 
-    expect(readRuns(logPath)).toStrictEqual([START_EVENT, END_EVENT, START_EVENT, END_EVENT]);
+    // Why: the first pair is the startup session check (agy ping), which runs on every boot; each start is followed by its end, so the sequence shows no overlap whichever of the two calls ran first.
+    expect(readRuns(logPath)).toStrictEqual([START_EVENT, END_EVENT, START_EVENT, END_EVENT, START_EVENT, END_EVENT]);
   });
 });
