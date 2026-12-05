@@ -32,6 +32,7 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
     pnpm quality       # knip, jscpd, dpdm (cycles per package)
     pnpm build
     pnpm check:tool-docs # fails when README.md or AGENTS.md state a number or names of MCP tools that packages/mcp/src/Tools does not have
+    pnpm check:pyramid # fails when the end-to-end share of the executed cases is above scripts/pyramid.json (run pnpm test first)
     pnpm check:changed # what the branch changed against origin/main (run before a commit)
     pnpm check         # everything (CI runs it, split in parallel jobs)
 

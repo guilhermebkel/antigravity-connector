@@ -19,7 +19,6 @@ const API_KEY_HEADER = { "content-type": "application/json", "authorization": `B
 const CHAT_PATH = "/v1/chat/completions";
 const IGNORED_HEADER = "x-antigravity-connector-ignored-params";
 const CLOCK_MS = 1700000000000;
-const DISCONNECT_SETTLE_MS = 50;
 const POLL_MS = 5;
 const POLL_LIMIT = 400;
 
@@ -192,13 +191,25 @@ describe("ApiSetup", () => {
     const blocker = new Promise<void>((resolve) => {
       release = resolve;
     });
+    let calls = 0;
     const runtime = StubRuntimeUtil.build({
       respond: async () => {
-        await blocker;
-        return StubRuntimeUtil.buildResult("first");
+        calls += 1;
+        if (calls === 1) {
+          await blocker;
+          return StubRuntimeUtil.buildResult("first");
+        }
+        return StubRuntimeUtil.buildResult("marker");
       },
     });
     app = Fastify({ logger: false });
+    const closedClientPorts = new Set<number>();
+    app.server.on("connection", (socket) => {
+      const clientPort = socket.remotePort ?? 0;
+      socket.once("close", () => {
+        closedClientPorts.add(clientPort);
+      });
+    });
     ApiSetup.register(app, {
       runService: runtime.runService,
       loginService: runtime.loginService,
@@ -210,16 +221,16 @@ describe("ApiSetup", () => {
     await waitFor(() => runtime.requests.length === 1);
     const queued = sendRawChat(port);
     await waitFor(() => queued.written);
+    const queuedPort = queued.socket.localPort ?? -1;
     queued.socket.destroy();
-    await new Promise((resolve) => {
-      setTimeout(resolve, DISCONNECT_SETTLE_MS);
-    });
+    // Why: the server has seen the queued client leave only when its socket closed, so the release waits for that event, not for time.
+    await waitFor(() => closedClientPorts.has(queuedPort));
     release();
     await first;
-    await new Promise((resolve) => {
-      setTimeout(resolve, DISCONNECT_SETTLE_MS);
-    });
-    expect(runtime.requests).toHaveLength(1);
+    // Why: the marker queues after the disconnected call; if that call were still queued, it would run before the marker.
+    const marker = await fetch(`${address}${CHAT_PATH}`, { method: "POST", headers: API_KEY_HEADER, body: buildChatBody() });
+    expect(marker.status).toBe(200);
+    expect(runtime.requests).toHaveLength(2);
   });
 
   it("AC9: an unknown model returns 404 model_not_found", async () => {

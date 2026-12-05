@@ -11,7 +11,6 @@ const KEEP_ALIVE_LINE = ": keep-alive";
 const SHORT_KEEP_ALIVE_MS = 20;
 const POLL_MS = 5;
 const POLL_LIMIT = 400;
-const RELEASE_SETTLE_MS = 50;
 
 type SseDelta = {
   role?: "assistant";
@@ -191,9 +190,6 @@ describe("ApiSetup streaming", () => {
     }
     release();
     await holder;
-    await new Promise((resolve) => {
-      setTimeout(resolve, RELEASE_SETTLE_MS);
-    });
     expect(text).toContain(KEEP_ALIVE_LINE);
     expect(text).not.toContain("data: ");
   });

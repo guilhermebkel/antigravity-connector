@@ -695,7 +695,11 @@
     "local/no-child-process-outside-agy": "error",
     "local/no-gemini-path": "error",
     "local/package-boundaries": "error",
-    "local/no-process-env": "error"
+    "local/no-process-env": "error",
+    "local/no-focused-or-skipped-tests": "error",
+    "local/no-nondeterminism-in-tests": "error",
+    "local/no-empty-catch-in-tests": "error",
+    "local/no-fixed-sleep-in-tests": "error"
   },
   "overrides": [
     {
@@ -734,6 +738,17 @@
       ],
       "rules": {
         "no-console": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/acceptance/measure.mjs",
+        "scripts/harness/ServerProcess.mjs",
+        "packages/agy/src/Testing/FakeAgyLogin.mjs",
+        "packages/agy/src/Adapters/AgyLoginAdapter.test.ts"
+      ],
+      "rules": {
+        "local/no-process-env": "off"
       }
     },
     {

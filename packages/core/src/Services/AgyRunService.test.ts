@@ -131,15 +131,29 @@ describe("AgyRunService.run", () => {
   });
 
   it("never runs two calls at the same time", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     const harness = buildHarness(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await gate;
       return buildSuccessResult("ok");
     });
 
-    await Promise.all([
+    const both = Promise.all([
       harness.service.run("chat", buildChatInput("first")),
       harness.service.run("search", buildChatInput("second")),
     ]);
+    await vi.waitFor(() => {
+      expect(harness.runner.requests).toHaveLength(1);
+    });
+    // Why: the first call is held open, so a second call that started now would overlap it.
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
+    expect(harness.runner.requests).toHaveLength(1);
+    release();
+    await both;
 
     expect(harness.runner.maxConcurrent).toBe(1);
   });
