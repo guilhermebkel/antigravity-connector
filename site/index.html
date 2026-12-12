@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script async src="https://static.guilherr.me/js/gbkel.js"></script>
-<title>antigravity-connector: your Google AI Pro behind an OpenAI API and an MCP server</title>
+<title>antigravity-connector: Google AI Pro as OpenAI API and MCP server</title>
 <meta name="description" content="A personal Docker server, on your own VPS behind HTTPS, that exposes a Google AI Pro subscription as an OpenAI-compatible API and an MCP server, in one process.">
 <meta name="theme-color" content="#0D0E11">
 <link rel="canonical" href="https://antigravity-connector.guilherr.me/">
@@ -20,16 +20,24 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="antigravity-connector: one subscription, two doors">
 <meta property="og:description" content="OpenAI-compatible API and MCP server for your Google AI Pro subscription. One Docker process on your VPS, behind HTTPS.">
+<meta name="twitter:title" content="antigravity-connector: one subscription, two doors">
+<meta name="twitter:description" content="OpenAI-compatible API and MCP server for your Google AI Pro subscription. One Docker process on your VPS, behind HTTPS.">
+<meta name="twitter:image" content="https://antigravity-connector.guilherr.me/og.png">
+<meta name="twitter:image:alt" content="antigravity-connector: one subscription, two doors. Two inputs merge into one output.">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/geist-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 
 <style>
+/* Why: the fonts are the owner's own copies of the OFL fonts in fonts/ (fontsource, latin subset), so no request leaves for a font host. */
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/geist-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/geist-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/geist-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/geist-mono-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/geist-mono-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 :root {
   color-scheme: dark;
 
@@ -86,6 +94,9 @@ code, pre, .mono { font-family: var(--font-mono); }
 .container { width: min(100% - 2 * var(--gutter), var(--max-w)); margin-inline: auto; }
 .num { font-variant-numeric: tabular-nums; }
 .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.skip-link { position: absolute; left: var(--s-4); top: var(--s-3); z-index: 100; padding: var(--s-2) var(--s-4); border-radius: var(--r-md);
+  background: var(--surface-3); color: var(--text); font-size: var(--fs-sm); transform: translateY(-200%); transition: transform var(--dur-fast) var(--ease-out); }
+.skip-link:focus { transform: translateY(0); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Buttons */
@@ -251,6 +262,11 @@ section { position: relative; }
 @media (max-width: 899px) { .notes { grid-template-columns: 1fr; gap: var(--s-5); } }
 
 /* Limits */
+.faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.faq__item { padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface-1); border: 1px solid var(--border); }
+.faq dt { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 500; line-height: 1.3; }
+.faq dd { margin-top: var(--s-2); color: var(--text-2); }
+@media (max-width: 899px) { .faq { grid-template-columns: 1fr; } }
 .limits { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--s-4); }
 @media (max-width: 899px) { .limits { grid-template-columns: 1fr; } }
 .nope { list-style: none; padding: 0; }
@@ -273,7 +289,7 @@ section { position: relative; }
 
 footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); font-size: var(--fs-sm); color: var(--text-3); }
 .foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--s-6); }
-.foot h4 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; color: var(--text-3); margin-bottom: 12px; }
+.foot h3 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; color: var(--text-3); margin-bottom: 12px; }
 .foot ul { list-style: none; padding: 0; display: grid; gap: 8px; }
 .foot a { text-decoration: none; color: var(--text-2); } .foot a:hover { color: var(--text); text-decoration: underline; }
 .foot p { max-width: 40ch; margin-top: 12px; }
@@ -295,54 +311,102 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
 </style>
 <script type="application/ld+json">
 {
- "@context": "https://schema.org",
- "@graph": [
-  {
-   "@type": "WebSite",
-   "@id": "https://antigravity-connector.guilherr.me/#website",
-   "url": "https://antigravity-connector.guilherr.me/",
-   "name": "antigravity-connector",
-   "inLanguage": "en",
-   "publisher": {
-    "@id": "https://antigravity-connector.guilherr.me/#autor"
-   }
-  },
-  {
-   "@type": "Person",
-   "@id": "https://antigravity-connector.guilherr.me/#autor",
-   "name": "Guilherme Mota",
-   "url": "https://github.com/guilhermebkel",
-   "sameAs": [
-    "https://github.com/guilhermebkel"
-   ]
-  },
-  {
-   "@type": "SoftwareApplication",
-   "@id": "https://antigravity-connector.guilherr.me/#app",
-   "name": "antigravity-connector",
-   "softwareVersion": "0.0.21",
-   "dateModified": "2026-12-02",
-   "description": "A personal Docker server, on your own VPS behind HTTPS, that exposes a Google AI Pro subscription as an OpenAI-compatible API and an MCP server, in one process.",
-   "applicationCategory": "DeveloperApplication",
-   "operatingSystem": "Any with Docker",
-   "url": "https://antigravity-connector.guilherr.me/",
-   "codeRepository": "https://github.com/guilhermebkel/antigravity-connector",
-   "license": "https://opensource.org/licenses/MIT",
-   "isAccessibleForFree": true,
-   "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-   },
-   "author": {
-    "@id": "https://antigravity-connector.guilherr.me/#autor"
-   }
-  }
- ]
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://antigravity-connector.guilherr.me/#website",
+      "url": "https://antigravity-connector.guilherr.me/",
+      "name": "antigravity-connector",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://antigravity-connector.guilherr.me/#author"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://antigravity-connector.guilherr.me/#author",
+      "name": "Guilherme Mota",
+      "url": "https://github.com/guilhermebkel",
+      "sameAs": [
+        "https://github.com/guilhermebkel"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://antigravity-connector.guilherr.me/#app",
+      "name": "antigravity-connector",
+      "softwareVersion": "0.0.21",
+      "dateModified": "2026-12-12",
+      "description": "A personal Docker server, on your own VPS behind HTTPS, that exposes a Google AI Pro subscription as an OpenAI-compatible API and an MCP server, in one process.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any with Docker",
+      "url": "https://antigravity-connector.guilherr.me/",
+      "codeRepository": "https://github.com/guilhermebkel/antigravity-connector",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://antigravity-connector.guilherr.me/#author"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://antigravity-connector.guilherr.me/#faq",
+      "inLanguage": "en",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is it an official Google product?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an independent personal project, not affiliated with Google. It runs the official Antigravity CLI, agy, on your own server."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where is the Google login kept?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Inside agy, in the named Docker volume agy-gemini. The server never reads, copies or forwards the CLI login token."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it need a Google AI Pro subscription?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It exposes the subscription you already have. The server itself is MIT licensed and free."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which clients can connect?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Any OpenAI-compatible client through /v1, and any MCP client that supports Streamable HTTP through /mcp."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a web page to log in?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Login happens in the terminal, through GET and POST /v1/auth, or the check_auth and set_auth MCP tools."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
@@ -355,7 +419,7 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
 
 <header class="nav">
   <div class="nav__pill">
-    <a class="brand" href="#top" aria-label="antigravity-connector, home">
+    <a class="brand" href="#main" aria-label="antigravity-connector, home">
       <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path d="M86.16 49.1V76.96L128 118.8L169.84 76.96V49.1Q169.84 46.63 170.32 44.21Q170.8 41.78 171.75 39.5Q172.7 37.21 174.07 35.16Q175.44 33.1 177.19 31.35Q178.94 29.6 181 28.23Q183.05 26.86 185.34 25.91Q187.62 24.96 190.05 24.48Q192.47 24 194.94 24Q197.41 24 199.84 24.48Q202.26 24.96 204.55 25.91Q206.83 26.86 208.89 28.23Q210.95 29.6 212.69 31.35Q214.44 33.1 215.82 35.16Q217.19 37.21 218.14 39.5Q219.08 41.78 219.56 44.21Q220.05 46.63 220.05 49.1V87.36Q220.05 92.35 218.14 96.96Q216.22 101.58 212.69 105.11L153.1 164.7V154.3Q153.1 151.83 152.62 149.4Q152.14 146.98 151.19 144.69Q150.25 142.41 148.87 140.35Q147.5 138.3 145.75 136.55Q144 134.8 141.95 133.43Q139.89 132.05 137.61 131.11Q135.32 130.16 132.9 129.68Q130.47 129.2 128 129.2Q125.53 129.2 123.1 129.68Q120.68 130.16 118.39 131.11Q116.11 132.05 114.05 133.43Q112 134.8 110.25 136.55Q108.5 138.3 107.13 140.35Q105.75 142.41 104.81 144.69Q103.86 146.98 103.38 149.4Q102.9 151.83 102.9 154.3V164.7L43.31 105.11Q39.78 101.58 37.86 96.96Q35.95 92.35 35.95 87.36V49.1Q35.95 46.63 36.44 44.21Q36.92 41.78 37.86 39.5Q38.81 37.21 40.18 35.16Q41.56 33.1 43.31 31.35Q45.05 29.6 47.11 28.23Q49.17 26.86 51.45 25.91Q53.74 24.96 56.16 24.48Q58.58 24 61.06 24Q63.53 24 65.95 24.48Q68.38 24.96 70.66 25.91Q72.95 26.86 75 28.23Q77.06 29.6 78.81 31.35Q80.56 33.1 81.93 35.16Q83.3 37.21 84.25 39.5Q85.2 41.78 85.68 44.21Q86.16 46.63 86.16 49.1Z" fill="#F0F2F4"/><path d="M153.1 154.3V206.9Q153.1 209.37 152.62 211.79Q152.14 214.22 151.19 216.5Q150.25 218.79 148.87 220.84Q147.5 222.9 145.75 224.65Q144 226.4 141.95 227.77Q139.89 229.14 137.61 230.09Q135.32 231.04 132.9 231.52Q130.47 232 128 232Q125.53 232 123.1 231.52Q120.68 231.04 118.39 230.09Q116.11 229.14 114.05 227.77Q112 226.4 110.25 224.65Q108.5 222.9 107.13 220.84Q105.75 218.79 104.81 216.5Q103.86 214.22 103.38 211.79Q102.9 209.37 102.9 206.9V154.3Q102.9 151.83 103.38 149.4Q103.86 146.98 104.81 144.69Q105.75 142.41 107.13 140.35Q108.5 138.3 110.25 136.55Q112 134.8 114.05 133.43Q116.11 132.05 118.39 131.11Q120.68 130.16 123.1 129.68Q125.53 129.2 128 129.2Q130.47 129.2 132.9 129.68Q135.32 130.16 137.61 131.11Q139.89 132.05 141.95 133.43Q144 134.8 145.75 136.55Q147.5 138.3 148.87 140.35Q150.25 142.41 151.19 144.69Q152.14 146.98 152.62 149.4Q153.1 151.83 153.1 154.3Z" fill="#41D2EF"/></svg></span>
       antigravity-connector
     </a>
@@ -371,12 +435,12 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
   </div>
 </header>
 
-<main id="top">
+<main id="main">
 <!-- HERO -->
-<section class="hero">
+<section class="hero" aria-labelledby="hero-title">
   <div class="container hero__grid">
     <div>
-      <h1><span data-words>One subscription.</span><span>Two doors.</span></h1>
+      <h1 id="hero-title"><span data-words>One subscription.</span><span>Two doors.</span></h1>
       <p class="hero__sub">A personal Docker server on your own VPS, behind HTTPS, that exposes your Google AI Pro plan as an OpenAI-compatible API at <code>/v1</code> and an MCP server at <code>/mcp</code>, in one process.</p>
       <div class="hero__actions" id="hero-cta">
         <button class="btn btn-primary" data-copy-install type="button"><svg class="ic"><use href="#i-copy"/></svg><span>Copy install command</span></button>
@@ -418,10 +482,10 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
 </section>
 
 <!-- DOORS -->
-<section class="sec" id="doors">
+<section class="sec" id="doors" aria-labelledby="doors-title">
   <div class="container">
     <div class="sec__head sec__head--wide" data-reveal>
-      <h2>Same subscription, <span>two ways in.</span></h2>
+      <h2 id="doors-title">Same subscription, <span>two ways in.</span></h2>
       <p class="sec__lede">Point an OpenAI-compatible client at one door, or an MCP client at the other. Both end up in the same queue.</p>
     </div>
     <div class="doors">
@@ -473,10 +537,10 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
 </section>
 
 <!-- HOW -->
-<section class="sec" id="how">
+<section class="sec" id="how" aria-labelledby="how-title">
   <div class="container">
     <div class="sec__head sec__head--wide" data-reveal>
-      <h2>Every call takes <span>the same four steps.</span></h2>
+      <h2 id="how-title">Every call takes <span>the same four steps.</span></h2>
     </div>
     <ol class="steps">
       <li class="step" data-reveal>
@@ -508,10 +572,10 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
 </section>
 
 <!-- GUARDRAILS / NUMBERS -->
-<section class="sec" id="guardrails">
+<section class="sec" id="guardrails" aria-labelledby="guardrails-title">
   <div class="container">
     <div class="sec__head sec__head--wide" data-reveal>
-      <h2>Small on purpose. <span>Limits live in the server.</span></h2>
+      <h2 id="guardrails-title">Small on purpose. <span>Limits live in the server.</span></h2>
     </div>
     <div class="figs" data-reveal>
       <div class="fig">
@@ -537,10 +601,10 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
 </section>
 
 <!-- INSTALL -->
-<section class="sec" id="install">
+<section class="sec" id="install" aria-labelledby="install-title">
   <div class="container">
     <div class="sec__head sec__head--wide" data-reveal>
-      <h2>Four commands, <span>then log in once.</span></h2>
+      <h2 id="install-title">Four commands, <span>then log in once.</span></h2>
     </div>
     <div class="term" data-reveal>
       <div class="term__bar"><span>~/antigravity-connector</span>
@@ -584,10 +648,10 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
 </section>
 
 <!-- LIMITS -->
-<section class="sec" id="limits">
+<section class="sec" id="limits" aria-labelledby="limits-title">
   <div class="container">
     <div class="sec__head sec__head--wide" data-reveal>
-      <h2>What it does not do, <span>and what could go wrong.</span></h2>
+      <h2 id="limits-title">What it does not do, <span>and what could go wrong.</span></h2>
     </div>
     <div class="limits">
       <ul class="nope" data-reveal>
@@ -610,10 +674,41 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
   </div>
 </section>
 
-<!-- CLOSING -->
-<section class="closing">
+<!-- FAQ -->
+<section class="sec" id="faq" aria-labelledby="faq-title">
   <div class="container">
-    <h2 data-reveal>Start on <span>your VPS.</span></h2>
+    <div class="sec__head sec__head--wide" data-reveal>
+      <h2 id="faq-title">Questions people ask, <span>with short answers.</span></h2>
+    </div>
+    <dl class="faq" data-reveal>
+      <div class="faq__item">
+        <dt>Is it an official Google product?</dt>
+        <dd>No. It is an independent personal project, not affiliated with Google. It runs the official Antigravity CLI, <code>agy</code>, on your own server.</dd>
+      </div>
+      <div class="faq__item">
+        <dt>Where is the Google login kept?</dt>
+        <dd>Inside <code>agy</code>, in the named Docker volume <code>agy-gemini</code>. The server never reads, copies or forwards the CLI login token.</dd>
+      </div>
+      <div class="faq__item">
+        <dt>Does it need a Google AI Pro subscription?</dt>
+        <dd>Yes. It exposes the subscription you already have. The server itself is MIT licensed and free.</dd>
+      </div>
+      <div class="faq__item">
+        <dt>Which clients can connect?</dt>
+        <dd>Any OpenAI-compatible client through <code>/v1</code>, and any MCP client that supports Streamable HTTP through <code>/mcp</code>.</dd>
+      </div>
+      <div class="faq__item">
+        <dt>Is there a web page to log in?</dt>
+        <dd>No. Login happens in the terminal, through <code>GET</code> and <code>POST /v1/auth</code>, or the <code>check_auth</code> and <code>set_auth</code> MCP tools.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section class="closing" aria-labelledby="closing-title">
+  <div class="container">
+    <h2 id="closing-title" data-reveal>Start on <span>your VPS.</span></h2>
     <div class="hero__actions" data-reveal data-delay="80">
       <button class="btn btn-primary" data-copy-install type="button"><svg class="ic"><use href="#i-copy"/></svg><span>Copy install command</span></button>
       <a class="btn btn-secondary" href="https://github.com/guilhermebkel/antigravity-connector" target="_blank" rel="noopener"><svg class="ic"><use href="#i-star"/></svg>Star on GitHub</a>
@@ -625,11 +720,11 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
 <footer>
   <div class="container foot">
     <div>
-      <a class="brand" href="#top"><span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path d="M86.16 49.1V76.96L128 118.8L169.84 76.96V49.1Q169.84 46.63 170.32 44.21Q170.8 41.78 171.75 39.5Q172.7 37.21 174.07 35.16Q175.44 33.1 177.19 31.35Q178.94 29.6 181 28.23Q183.05 26.86 185.34 25.91Q187.62 24.96 190.05 24.48Q192.47 24 194.94 24Q197.41 24 199.84 24.48Q202.26 24.96 204.55 25.91Q206.83 26.86 208.89 28.23Q210.95 29.6 212.69 31.35Q214.44 33.1 215.82 35.16Q217.19 37.21 218.14 39.5Q219.08 41.78 219.56 44.21Q220.05 46.63 220.05 49.1V87.36Q220.05 92.35 218.14 96.96Q216.22 101.58 212.69 105.11L153.1 164.7V154.3Q153.1 151.83 152.62 149.4Q152.14 146.98 151.19 144.69Q150.25 142.41 148.87 140.35Q147.5 138.3 145.75 136.55Q144 134.8 141.95 133.43Q139.89 132.05 137.61 131.11Q135.32 130.16 132.9 129.68Q130.47 129.2 128 129.2Q125.53 129.2 123.1 129.68Q120.68 130.16 118.39 131.11Q116.11 132.05 114.05 133.43Q112 134.8 110.25 136.55Q108.5 138.3 107.13 140.35Q105.75 142.41 104.81 144.69Q103.86 146.98 103.38 149.4Q102.9 151.83 102.9 154.3V164.7L43.31 105.11Q39.78 101.58 37.86 96.96Q35.95 92.35 35.95 87.36V49.1Q35.95 46.63 36.44 44.21Q36.92 41.78 37.86 39.5Q38.81 37.21 40.18 35.16Q41.56 33.1 43.31 31.35Q45.05 29.6 47.11 28.23Q49.17 26.86 51.45 25.91Q53.74 24.96 56.16 24.48Q58.58 24 61.06 24Q63.53 24 65.95 24.48Q68.38 24.96 70.66 25.91Q72.95 26.86 75 28.23Q77.06 29.6 78.81 31.35Q80.56 33.1 81.93 35.16Q83.3 37.21 84.25 39.5Q85.2 41.78 85.68 44.21Q86.16 46.63 86.16 49.1Z" fill="#F0F2F4"/><path d="M153.1 154.3V206.9Q153.1 209.37 152.62 211.79Q152.14 214.22 151.19 216.5Q150.25 218.79 148.87 220.84Q147.5 222.9 145.75 224.65Q144 226.4 141.95 227.77Q139.89 229.14 137.61 230.09Q135.32 231.04 132.9 231.52Q130.47 232 128 232Q125.53 232 123.1 231.52Q120.68 231.04 118.39 230.09Q116.11 229.14 114.05 227.77Q112 226.4 110.25 224.65Q108.5 222.9 107.13 220.84Q105.75 218.79 104.81 216.5Q103.86 214.22 103.38 211.79Q102.9 209.37 102.9 206.9V154.3Q102.9 151.83 103.38 149.4Q103.86 146.98 104.81 144.69Q105.75 142.41 107.13 140.35Q108.5 138.3 110.25 136.55Q112 134.8 114.05 133.43Q116.11 132.05 118.39 131.11Q120.68 130.16 123.1 129.68Q125.53 129.2 128 129.2Q130.47 129.2 132.9 129.68Q135.32 130.16 137.61 131.11Q139.89 132.05 141.95 133.43Q144 134.8 145.75 136.55Q147.5 138.3 148.87 140.35Q150.25 142.41 151.19 144.69Q152.14 146.98 152.62 149.4Q153.1 151.83 153.1 154.3Z" fill="#41D2EF"/></svg></span>antigravity-connector</a>
-      <p>MIT license. An independent personal project, not affiliated with Google. Version 0.0.21, page updated <time datetime="2026-12-02">December 2, 2026</time>.</p>
+      <a class="brand" href="#main"><span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path d="M86.16 49.1V76.96L128 118.8L169.84 76.96V49.1Q169.84 46.63 170.32 44.21Q170.8 41.78 171.75 39.5Q172.7 37.21 174.07 35.16Q175.44 33.1 177.19 31.35Q178.94 29.6 181 28.23Q183.05 26.86 185.34 25.91Q187.62 24.96 190.05 24.48Q192.47 24 194.94 24Q197.41 24 199.84 24.48Q202.26 24.96 204.55 25.91Q206.83 26.86 208.89 28.23Q210.95 29.6 212.69 31.35Q214.44 33.1 215.82 35.16Q217.19 37.21 218.14 39.5Q219.08 41.78 219.56 44.21Q220.05 46.63 220.05 49.1V87.36Q220.05 92.35 218.14 96.96Q216.22 101.58 212.69 105.11L153.1 164.7V154.3Q153.1 151.83 152.62 149.4Q152.14 146.98 151.19 144.69Q150.25 142.41 148.87 140.35Q147.5 138.3 145.75 136.55Q144 134.8 141.95 133.43Q139.89 132.05 137.61 131.11Q135.32 130.16 132.9 129.68Q130.47 129.2 128 129.2Q125.53 129.2 123.1 129.68Q120.68 130.16 118.39 131.11Q116.11 132.05 114.05 133.43Q112 134.8 110.25 136.55Q108.5 138.3 107.13 140.35Q105.75 142.41 104.81 144.69Q103.86 146.98 103.38 149.4Q102.9 151.83 102.9 154.3V164.7L43.31 105.11Q39.78 101.58 37.86 96.96Q35.95 92.35 35.95 87.36V49.1Q35.95 46.63 36.44 44.21Q36.92 41.78 37.86 39.5Q38.81 37.21 40.18 35.16Q41.56 33.1 43.31 31.35Q45.05 29.6 47.11 28.23Q49.17 26.86 51.45 25.91Q53.74 24.96 56.16 24.48Q58.58 24 61.06 24Q63.53 24 65.95 24.48Q68.38 24.96 70.66 25.91Q72.95 26.86 75 28.23Q77.06 29.6 78.81 31.35Q80.56 33.1 81.93 35.16Q83.3 37.21 84.25 39.5Q85.2 41.78 85.68 44.21Q86.16 46.63 86.16 49.1Z" fill="#F0F2F4"/><path d="M153.1 154.3V206.9Q153.1 209.37 152.62 211.79Q152.14 214.22 151.19 216.5Q150.25 218.79 148.87 220.84Q147.5 222.9 145.75 224.65Q144 226.4 141.95 227.77Q139.89 229.14 137.61 230.09Q135.32 231.04 132.9 231.52Q130.47 232 128 232Q125.53 232 123.1 231.52Q120.68 231.04 118.39 230.09Q116.11 229.14 114.05 227.77Q112 226.4 110.25 224.65Q108.5 222.9 107.13 220.84Q105.75 218.79 104.81 216.5Q103.86 214.22 103.38 211.79Q102.9 209.37 102.9 206.9V154.3Q102.9 151.83 103.38 149.4Q103.86 146.98 104.81 144.69Q105.75 142.41 107.13 140.35Q108.5 138.3 110.25 136.55Q112 134.8 114.05 133.43Q116.11 132.05 118.39 131.11Q120.68 130.16 123.1 129.68Q125.53 129.2 128 129.2Q130.47 129.2 132.9 129.68Q135.32 130.16 137.61 131.11Q139.89 132.05 141.95 133.43Q144 134.8 145.75 136.55Q147.5 138.3 148.87 140.35Q150.25 142.41 151.19 144.69Q152.14 146.98 152.62 149.4Q153.1 151.83 153.1 154.3Z" fill="#41D2EF"/></svg></span>antigravity-connector</a>
+      <p>MIT license. An independent personal project, not affiliated with Google. Version 0.0.21, page updated <time datetime="2026-12-12">December 12, 2026</time>.</p>
     </div>
     <div>
-      <h4>Project</h4>
+      <h3>Project</h3>
       <ul>
         <li><a href="https://github.com/guilhermebkel/antigravity-connector" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://github.com/guilhermebkel/antigravity-connector/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a></li>
@@ -637,7 +732,7 @@ footer { border-top: 1px solid var(--border); padding: var(--s-7) 0 var(--s-8); 
       </ul>
     </div>
     <div>
-      <h4>More MCP servers</h4>
+      <h3>More MCP servers</h3>
       <ul>
         <li><a href="http://better-caprover-mcp.guilherr.me/" target="_blank" rel="noopener">better-caprover-mcp</a></li>
         <li><a href="http://better-investment-mcp.guilherr.me/" target="_blank" rel="noopener">better-investment-mcp</a></li>

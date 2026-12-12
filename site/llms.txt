@@ -6,8 +6,7 @@ Up to four agy calls run at once, and API and MCP calls share the same queue and
 
 ## Docs
 
-- [GitHub repository and README](https://github.com/guilhermebkel/antigravity-connector): quick start on a VPS, login, connecting an AI, configuration, tools
-
-## Optional
-
-- [Open issues and roadmap](https://github.com/guilhermebkel/antigravity-connector/issues)
+- [How it works: the four steps of every call](https://antigravity-connector.guilherr.me/#how): queue, agy run, answer and the limits that live in the server
+- [Install: the commands on a VPS and the login](https://antigravity-connector.guilherr.me/#install): docker run, the login through /v1/auth and the health check
+- [Limits and what it does not do](https://antigravity-connector.guilherr.me/#limits): tool calling, file input and the risks of using a subscription through a local tool
+- [Questions and short answers](https://antigravity-connector.guilherr.me/#faq): official status, where the login lives, subscription, clients and login

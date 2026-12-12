@@ -33,6 +33,10 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
     pnpm build
     pnpm check:tool-docs # fails when README.md or AGENTS.md state a number or names of MCP tools that packages/mcp/src/Tools does not have
     pnpm check:pyramid # fails when the end-to-end share of the executed cases is above scripts/pyramid.json (run pnpm test first)
+    pnpm check:seo    # the landing page's metadata, JSON-LD, sitemap, robots.txt and llms.txt (reads site/, no build)
+    pnpm check:landmarks # skip link, one main, named sections, alt text on site/
+    pnpm check:budgets   # gzip size of the home page's HTML, CSS, JS and images, and the font rules
+    pnpm perf         # Lighthouse on / (mobile and desktop, median of 3) against the thresholds; serves site/ on port 3111
     pnpm check:changed # what the branch changed against origin/main (run before a commit)
     pnpm check         # everything (CI runs it, split in parallel jobs)
 
@@ -56,6 +60,7 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
 | Changing the landing page or the logo | `design/README.md`, `docs/adr/0011-landing-page-and-logo-in-the-repository.md` | `pnpm test` |
 | Writing or changing logs | `docs/log-standards.md` | `pnpm test` |
 | Writing or moving docs | `docs/docs-standards.md` | — |
+| Landing page, metadata, SEO/GEO, fonts, budgets | `docs/seo-standards.md`, `docs/adr/0020-perf-and-seo-checks-for-the-landing-page.md` | `pnpm check:seo`, `pnpm check:landmarks`, `pnpm check:budgets`, `pnpm perf` |
 
 ## Rules
 
@@ -70,4 +75,5 @@ pnpm workspaces and Turborepo. Each package imports its own files through its pa
 - Private content (prompts, messages, search queries, image bytes, the `API_KEY`) is never logged. Every new output path is redacted and tested with a fake secret.
 - `process.env` is read only in `EnvUtil` (lint `local/no-process-env`). Logs go only through `LogUtil`.
 - Code that keeps an old stored shape from breaking carries a comment with `@legacy`. Nothing else gets backward compatibility.
+- The landing page repeats facts the code decides (version, commands, limits, the login flow). When one of them changes, update `site/index.html`, `site/llms.txt` and the README in the same PR; the JSON-LD and the footer date follow the release script (`scripts/site-version.mjs`).
 - When behavior or vocabulary changes, update `GLOSSARY.md`, the docs or an ADR in the same PR.
