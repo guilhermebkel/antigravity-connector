@@ -46,6 +46,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm quality
       - run: pnpm check:tool-docs
+      - run: pnpm check:seo
+      - run: pnpm check:landmarks
+      - run: pnpm check:budgets
 
   unit:
     runs-on: ubuntu-latest
@@ -96,3 +99,26 @@ jobs:
       - run: pnpm build
       - run: pnpm test:e2e
       - run: pnpm smoke
+
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('pnpm-lock.yaml') }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      # Why: the perf job serves site/ directly (it has no build step); the budgets are read from the same files the page ships.
+      - run: pnpm perf

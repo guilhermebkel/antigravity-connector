@@ -393,7 +393,7 @@ Needs the Node version in `.nvmrc` and pnpm.
 nvm use
 pnpm install
 pnpm dev     # the server with the fake agy on 127.0.0.1:8787
-pnpm check   # typecheck, lint, quality, tests and build
+pnpm check   # typecheck, lint, quality, tests, landing page checks (SEO, landmarks, budgets), build, Lighthouse and e2e
 ```
 
 The image smoke test is `scripts/image-smoke.sh` (it needs Docker).
