@@ -52,13 +52,10 @@ describe("AgySessionCheckAdapter.check", () => {
     expect(result.models?.[0]).toStrictEqual({ id: "gemini-4-neon-high", label: "Gemini Neon (High)" });
   });
 
-  it("returns unavailable asking for the login when agy is not signed in and gives no URL", async () => {
+  it("returns login_required without a URL when agy is not signed in, so /health says login_required", async () => {
     const result = await buildCheck(LONG_TIMEOUT_MS, FAKE_NO_SESSION_BINARY).check();
 
-    expect(result).toStrictEqual({
-      kind: "unavailable",
-      reason: "agy is not signed in: call GET /v1/auth to start the login",
-    });
+    expect(result).toStrictEqual({ kind: "login_required" });
   });
 
   it("returns unavailable naming the path when the binary does not exist", async () => {
@@ -95,6 +92,12 @@ describe("AgySessionCheckAdapter.buildResult", () => {
     const result = AgySessionCheckAdapter.buildResult(new AgySessionRequiredError(LOGIN_URL), LONG_TIMEOUT_MS);
 
     expect(result).toStrictEqual({ kind: "login_required", loginUrl: LOGIN_URL });
+  });
+
+  it("returns login_required without a URL when agy asks to log in and gives none", () => {
+    const result = AgySessionCheckAdapter.buildResult(new AgySessionRequiredError(undefined), LONG_TIMEOUT_MS);
+
+    expect(result).toStrictEqual({ kind: "login_required" });
   });
 
   it("returns unavailable when the login URL is on another host", () => {

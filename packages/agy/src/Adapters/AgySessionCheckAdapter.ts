@@ -18,8 +18,6 @@ export class AgySessionCheckAdapter implements AgySessionCheckPort {
 
   static readonly ENOENT_CODE = "ENOENT";
 
-  static readonly NO_LOGIN_URL_REASON = "agy is not signed in: call GET /v1/auth to start the login";
-
   private readonly modelList: AgyModelListPort;
 
   private readonly timeoutMs: number;
@@ -57,7 +55,8 @@ export class AgySessionCheckAdapter implements AgySessionCheckPort {
 
   static buildLoginResult(loginUrl: string | undefined): AgySessionCheckResult {
     if (loginUrl === undefined) {
-      return { kind: "unavailable", reason: AgySessionCheckAdapter.NO_LOGIN_URL_REASON };
+      // Why: `agy models` gives no login URL; the URL comes from GET /v1/auth, so the status is login_required without one.
+      return { kind: "login_required" };
     }
     const isExpectedHost = loginUrl.startsWith(AgySessionCheckAdapter.LOGIN_URL_PREFIX);
     if (!isExpectedHost) {

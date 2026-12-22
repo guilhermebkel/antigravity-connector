@@ -18,7 +18,7 @@ export type AgySessionOptions = {
 export class AgySessionService {
   static readonly LOGIN_COMMAND = "GET /v1/auth, then POST /v1/auth with the code";
 
-  static readonly LOGIN_MESSAGE = "agy is not logged in: open loginUrl in a browser, then send the code to the auth route";
+  static readonly LOGIN_MESSAGE = "agy is not logged in: GET /v1/auth gives the login link; POST the code to /v1/auth";
 
   static readonly UNKNOWN_REASON = "unknown";
 
@@ -34,7 +34,7 @@ export class AgySessionService {
       level: "warn",
       event: "agy.login.required",
       metadata: {
-        loginUrl: status.loginUrl ?? "",
+        ...(status.loginUrl === undefined ? {} : { loginUrl: status.loginUrl }),
         command: AgySessionService.LOGIN_COMMAND,
         message: AgySessionService.LOGIN_MESSAGE,
       },

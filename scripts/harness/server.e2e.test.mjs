@@ -70,7 +70,7 @@ describe("the built server, cross-door ordering", () => {
     await Promise.all([chat, search]);
     await client.close();
 
-    // Why: the first pair is the startup session check (agy ping), which runs on every boot; each start is followed by its end, so the sequence shows no overlap whichever of the two calls ran first.
-    expect(readRuns(logPath)).toStrictEqual([START_EVENT, END_EVENT, START_EVENT, END_EVENT, START_EVENT, END_EVENT]);
+    // Why: the startup session check and the live model list run `agy models`, which the wrapper answers without logging a run, so only the chat and the tool call are runs; each start is followed by its end, so the sequence shows no overlap whichever of the two ran first.
+    expect(readRuns(logPath)).toStrictEqual([START_EVENT, END_EVENT, START_EVENT, END_EVENT]);
   });
 });
