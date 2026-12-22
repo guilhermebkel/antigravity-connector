@@ -9,6 +9,7 @@ export class ApiErrorUtil {
     invalid_request_error: { statusCode: 400, type: "invalid_request_error", message: undefined },
     tools_not_supported: { statusCode: 400, type: "invalid_request_error", message: undefined },
     model_not_found: { statusCode: 404, type: "invalid_request_error", message: undefined },
+    model_unavailable: { statusCode: 503, type: "server_error", message: undefined },
     queue_timeout: {
       statusCode: 503,
       type: "server_error",
@@ -35,6 +36,7 @@ export class ApiErrorUtil {
     "invalid_request_error",
     "tools_not_supported",
     "model_not_found",
+    "model_unavailable",
     "daily_limit_reached",
     "image_not_produced",
     "image_invalid",

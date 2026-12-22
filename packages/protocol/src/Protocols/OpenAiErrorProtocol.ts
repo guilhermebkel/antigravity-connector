@@ -3,6 +3,7 @@ export type OpenAiErrorCode
     | "invalid_request_error"
     | "tools_not_supported"
     | "model_not_found"
+    | "model_unavailable"
     | "queue_timeout"
     | "daily_limit_reached"
     | "agy_session_required"

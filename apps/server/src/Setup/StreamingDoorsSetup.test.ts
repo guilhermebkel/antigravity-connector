@@ -12,10 +12,12 @@ import { SERVER_API_KEY, ServerHarnessUtil, type StartedServer } from "@antigrav
 type ContentItem = {
   type: "text" | "image";
   data?: string;
+  text?: string;
 };
 
 const FIXTURES = resolve(import.meta.dirname, "../../../../packages/protocol/src/Testing/fixtures");
 const CHAT_FIXTURE = join(FIXTURES, "chatEnvelope.json");
+const MODELS_FIXTURE = resolve(import.meta.dirname, "../../../../packages/agy/src/Testing/fixtures/agyModels.tsv");
 const SLOW_TOKEN = "fake-agy:stream-slow";
 const SLOW_PROMPT = `[[${SLOW_TOKEN}]] private text`;
 const IMAGE_PROMPT = "[[fake-agy:image-png]] a red circle";
@@ -73,7 +75,7 @@ describe("streaming, cancellation and images through the server", () => {
       includeUsage: true,
     });
     const result = streamText({
-      model: provider("gemini-3.8-flash"),
+      model: provider("gemini-4-hydrogen"),
       prompt: "[[fake-agy:stream-answer]] Say hello in one word.",
     });
     expect(await result.text).toBe(expected.response);
@@ -86,7 +88,7 @@ describe("streaming, cancellation and images through the server", () => {
     const response = await fetch(`${started.address}${CHAT_URL_PATH}`, {
       method: "POST",
       headers: { "content-type": JSON_CONTENT_TYPE, "authorization": AUTHORIZATION },
-      body: JSON.stringify({ model: "gemini-3.8-flash", stream: true, messages: [{ role: "user", content: SLOW_PROMPT }] }),
+      body: JSON.stringify({ model: "gemini-4-hydrogen", stream: true, messages: [{ role: "user", content: SLOW_PROMPT }] }),
       signal: controller.signal,
     });
     await response.body?.getReader().read();
@@ -130,6 +132,7 @@ describe("streaming, cancellation and images through the server", () => {
     const streamPath = join(FIXTURES, "chatStream.ndjson");
     const wrapperLines = [
       "#!/bin/bash",
+      `if [ "$1" = "models" ]; then cat "${MODELS_FIXTURE}"; exit 0; fi`,
       `head -n 1 "${streamPath}"`,
       "read -r promptLine",
       "printf 'not a png' > output.png",
@@ -146,6 +149,7 @@ describe("streaming, cancellation and images through the server", () => {
     const items = result.content as ContentItem[];
     const hasImage = items.some((item) => item.type === "image");
     expect(hasImage).toBe(false);
+    expect(items[0]?.text).toContain("The call did not return an image: the file is not a PNG or JPEG image.");
     await client.close();
   }, INTEGRATION_TIMEOUT_MS);
 });

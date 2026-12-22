@@ -70,7 +70,7 @@ describe("ServerSetup", () => {
           instance.post("/v1/slow", async () => {
             await runtime.runService.run("chat", {
               door: "api",
-              model: "gemini-3.8-flash",
+              model: "gemini-4-hydrogen",
               messages: [{ role: "user", content: "[[fake-agy:slow]] private text" }],
             });
             return { ok: true };

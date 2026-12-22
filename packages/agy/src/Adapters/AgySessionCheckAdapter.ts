@@ -1,7 +1,4 @@
-import type {
-  AgyRunRequest,
-  AgyRunnerPort,
-} from "@antigravity-connector/agy/Protocols/AgyRunnerProtocol.ts";
+import type { AgyModelListPort } from "@antigravity-connector/agy/Protocols/AgyModelListProtocol.ts";
 import type {
   AgySessionCheckPort,
   AgySessionCheckResult,
@@ -12,54 +9,31 @@ import { AgySessionRequiredError } from "@antigravity-connector/agy/Errors/AgySe
 import { AgyTimeoutError } from "@antigravity-connector/agy/Errors/AgyTimeoutError.ts";
 
 export type AgySessionCheckOptions = {
-  runner: AgyRunnerPort;
-  modelSlug: string;
+  modelList: AgyModelListPort;
   timeoutMs: number;
-  prompt?: string;
 };
 
 export class AgySessionCheckAdapter implements AgySessionCheckPort {
-  static readonly DEFAULT_PROMPT = "ping";
-
   static readonly LOGIN_URL_PREFIX = "https://accounts.google.com/";
 
   static readonly ENOENT_CODE = "ENOENT";
 
-  private readonly runner: AgyRunnerPort;
-
-  private readonly modelSlug: string;
+  private readonly modelList: AgyModelListPort;
 
   private readonly timeoutMs: number;
 
-  private readonly prompt: string;
-
   constructor(options: AgySessionCheckOptions) {
-    this.runner = options.runner;
-    this.modelSlug = options.modelSlug;
+    this.modelList = options.modelList;
     this.timeoutMs = options.timeoutMs;
-    this.prompt = options.prompt ?? AgySessionCheckAdapter.DEFAULT_PROMPT;
   }
 
   async check(): Promise<AgySessionCheckResult> {
     try {
-      await this.runner.run(this.buildRequest());
-      return { kind: "connected" };
+      const models = await this.modelList.list(this.timeoutMs);
+      return { kind: "connected", models };
     } catch (error: unknown) {
       return AgySessionCheckAdapter.buildResult(error, this.timeoutMs);
     }
-  }
-
-  private buildRequest(): AgyRunRequest {
-    return {
-      prompt: this.prompt,
-      modelSlug: this.modelSlug,
-      profile: {
-        isPlanMode: true,
-        shouldSkipPermissions: false,
-        timeoutMs: this.timeoutMs,
-        expectedOutputFileNames: [],
-      },
-    };
   }
 
   static buildResult(error: unknown, timeoutMs: number): AgySessionCheckResult {
@@ -80,8 +54,12 @@ export class AgySessionCheckAdapter implements AgySessionCheckPort {
   }
 
   static buildLoginResult(loginUrl: string | undefined): AgySessionCheckResult {
-    const isExpectedHost = loginUrl?.startsWith(AgySessionCheckAdapter.LOGIN_URL_PREFIX) === true;
-    if (loginUrl === undefined || !isExpectedHost) {
+    if (loginUrl === undefined) {
+      // Why: `agy models` gives no login URL; the URL comes from GET /v1/auth, so the status is login_required without one.
+      return { kind: "login_required" };
+    }
+    const isExpectedHost = loginUrl.startsWith(AgySessionCheckAdapter.LOGIN_URL_PREFIX);
+    if (!isExpectedHost) {
       return { kind: "unavailable", reason: "agy asked to log in without a login URL on the expected host" };
     }
     return { kind: "login_required", loginUrl };

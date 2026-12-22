@@ -5,6 +5,7 @@ import type { EnvNameToValue, Env } from "@antigravity-connector/core/Protocols/
 import type { LogSink } from "@antigravity-connector/core/Protocols/LogProtocol.ts";
 import type { CoreRuntime } from "@antigravity-connector/core/Protocols/CoreRuntimeProtocol.ts";
 import { AgyRunService } from "@antigravity-connector/core/Services/AgyRunService.ts";
+import { AgyModelListService } from "@antigravity-connector/core/Services/AgyModelListService.ts";
 import { AgySessionService } from "@antigravity-connector/core/Services/AgySessionService.ts";
 import { DailyLimitService } from "@antigravity-connector/core/Services/DailyLimitService.ts";
 import { QueueService } from "@antigravity-connector/core/Services/QueueService.ts";
@@ -13,8 +14,6 @@ import { AgyLoginService } from "@antigravity-connector/core/Services/AgyLoginSe
 import { ImageQuotaService } from "@antigravity-connector/core/Services/ImageQuotaService.ts";
 import { ImageRunService } from "@antigravity-connector/core/Services/ImageRunService.ts";
 import { CallLogService } from "@antigravity-connector/core/Services/CallLogService.ts";
-import { ModelNotFoundError } from "@antigravity-connector/core/Errors/ModelNotFoundError.ts";
-import { ModelCatalogueUtil } from "@antigravity-connector/protocol";
 
 export type RuntimeSetupOptions = {
   env: Env;
@@ -26,10 +25,6 @@ export type RuntimeSetupOptions = {
 export class RuntimeSetup {
   static readonly SESSION_RECHECK_INTERVAL_MS = 30000;
 
-  static readonly SESSION_CHECK_MODEL_ID = "gemini-3.8-flash";
-
-  static readonly SESSION_CHECK_EFFORT = "low";
-
   static build(options: RuntimeSetupOptions): CoreRuntime {
     const { env } = options;
     const adapter = new AgyCliAdapter({
@@ -38,19 +33,29 @@ export class RuntimeSetup {
       parentEnv: options.parentEnv,
       outputWatchTiming: { ...AgyCliAdapter.DEFAULT_OUTPUT_WATCH_TIMING, afterResultWaitMs: env.AGY_OUTPUT_WAIT_MS },
     });
+    const queue = new QueueService({ maxWaitMs: env.QUEUE_MAX_WAIT_MS, concurrency: env.QUEUE_CONCURRENCY });
+    const modelListService = new AgyModelListService({
+      queue,
+      port: adapter,
+      timeoutMs: env.AGY_TIMEOUT_MS,
+      clock: options.clock,
+      logSink: options.logSink,
+      secrets: [env.API_KEY],
+    });
     const sessionService = new AgySessionService({
       checkPort: RuntimeSetup.buildCheckAdapter(adapter, env),
       clock: options.clock,
       minRecheckIntervalMs: RuntimeSetup.SESSION_RECHECK_INTERVAL_MS,
       logSink: options.logSink,
       secrets: [env.API_KEY],
+      onModels: (models) => {
+        modelListService.applyModels(models);
+      },
     });
-    const queue = new QueueService({ maxWaitMs: env.QUEUE_MAX_WAIT_MS, concurrency: env.QUEUE_CONCURRENCY });
     const loginAdapter = new AgyLoginAdapter({
       binaryPath: env.AGY_BIN,
       tempRoot: tmpdir(),
       parentEnv: options.parentEnv,
-      modelSlug: RuntimeSetup.buildCheckModelSlug(),
     });
     const loginService = new AgyLoginService({
       queue,
@@ -69,6 +74,7 @@ export class RuntimeSetup {
       callLog,
       runner: adapter,
       session: sessionService,
+      modelList: modelListService,
       baseTimeoutMs: env.AGY_TIMEOUT_MS,
       clock: options.clock,
       logSink: options.logSink,
@@ -79,7 +85,6 @@ export class RuntimeSetup {
       clock: options.clock,
       port: new AgyUsageAdapter({
         runner: adapter,
-        modelSlug: RuntimeSetup.buildCheckModelSlug(),
         timeoutMs: env.AGY_TIMEOUT_MS,
       }),
     });
@@ -91,9 +96,11 @@ export class RuntimeSetup {
       loginService,
       imageService,
       usageService,
+      modelListService,
       stopRunningCalls: () => {
         adapter.stopAll();
         loginAdapter.stop();
+        modelListService.stop();
       },
       checkSession: async () => {
         await queue.run(() => sessionService.check());
@@ -102,19 +109,7 @@ export class RuntimeSetup {
   }
 
   static buildCheckAdapter(adapter: AgyCliAdapter, env: Env): AgySessionCheckAdapter {
-    const modelSlug = RuntimeSetup.buildCheckModelSlug();
-    return new AgySessionCheckAdapter({ modelSlug, runner: adapter, timeoutMs: env.AGY_TIMEOUT_MS });
-  }
-
-  static buildCheckModelSlug(): string {
-    const modelSlug = ModelCatalogueUtil.resolveSlug(
-      RuntimeSetup.SESSION_CHECK_MODEL_ID,
-      RuntimeSetup.SESSION_CHECK_EFFORT,
-    );
-    if (modelSlug === undefined) {
-      throw new ModelNotFoundError(RuntimeSetup.SESSION_CHECK_MODEL_ID);
-    }
-    return modelSlug;
+    return new AgySessionCheckAdapter({ modelList: adapter, timeoutMs: env.AGY_TIMEOUT_MS });
   }
 
   static seedLimits(callLog: CallLogService, limits: DailyLimitService, now: Date): void {

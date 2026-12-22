@@ -8,7 +8,7 @@ import { RunEnvelopeUtil } from "@antigravity-connector/mcp/Utils/RunEnvelopeUti
 import { ToolJobUtil } from "@antigravity-connector/mcp/Utils/ToolJobUtil.ts";
 
 export class WebSearchTool implements McpToolPort<WebSearchInput, ToolJobOutput> {
-  static readonly DEFAULT_MODEL = "gemini-3.8-flash";
+  static readonly DEFAULT_MODEL = "gemini-4-hydrogen";
 
   static readonly MS_PER_SECOND = 1000;
 

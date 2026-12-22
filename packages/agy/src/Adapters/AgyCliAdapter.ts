@@ -20,6 +20,8 @@ import { AgyOutcomeUtil } from "@antigravity-connector/agy/Utils/AgyOutcomeUtil.
 import { AgySpawnUtil } from "@antigravity-connector/agy/Utils/AgySpawnUtil.ts";
 import { AgyOutputWatchService } from "@antigravity-connector/agy/Services/AgyOutputWatchService.ts";
 import { AgyStreamReaderService } from "@antigravity-connector/agy/Services/AgyStreamReaderService.ts";
+import { AgyModelListUtil } from "@antigravity-connector/agy/Utils/AgyModelListUtil.ts";
+import type { AgyModel, AgyModelListPort } from "@antigravity-connector/agy/Protocols/AgyModelListProtocol.ts";
 import { AgyStoppedError } from "@antigravity-connector/agy/Errors/AgyStoppedError.ts";
 import { AgyAbortedError } from "@antigravity-connector/agy/Errors/AgyAbortedError.ts";
 
@@ -29,8 +31,10 @@ type AgyStreamRun = {
   dispose: () => void;
 };
 
-export class AgyCliAdapter implements AgyRunnerPort {
+export class AgyCliAdapter implements AgyRunnerPort, AgyModelListPort {
   static readonly RUN_DIRECTORY_PREFIX = "agy-run-";
+
+  static readonly MODELS_ARGUMENTS: readonly "models"[] = ["models"];
 
   static readonly BRAIN_RELATIVE_PATH = ".gemini/antigravity-cli/brain";
 
@@ -72,6 +76,17 @@ export class AgyCliAdapter implements AgyRunnerPort {
     const workingDirectory = await mkdtemp(join(this.tempRoot, AgyCliAdapter.RUN_DIRECTORY_PREFIX));
     try {
       return await this.runInDirectory(request, workingDirectory, signal);
+    } finally {
+      await rm(workingDirectory, { recursive: true, force: true });
+    }
+  }
+
+  async list(timeoutMs: number): Promise<AgyModel[]> {
+    this.assertRunning();
+    const workingDirectory = await mkdtemp(join(this.tempRoot, AgyCliAdapter.RUN_DIRECTORY_PREFIX));
+    try {
+      const outcome = await this.runProcess(AgyCliAdapter.MODELS_ARGUMENTS, workingDirectory, timeoutMs, undefined);
+      return AgyModelListUtil.readModels(outcome, timeoutMs, this.buildSecrets());
     } finally {
       await rm(workingDirectory, { recursive: true, force: true });
     }

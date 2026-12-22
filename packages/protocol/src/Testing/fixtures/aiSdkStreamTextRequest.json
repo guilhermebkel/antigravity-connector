@@ -1,5 +1,5 @@
 {
-  "model": "gemini-4-argon",
+  "model": "gemini-4-neon",
   "messages": [
     {
       "role": "system",

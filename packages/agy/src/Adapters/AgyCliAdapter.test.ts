@@ -48,7 +48,7 @@ const buildAdapter = (extraEnv: AgyEnvNameToValue = {}): AgyCliAdapter =>
   new AgyCliAdapter({ binaryPath: FAKE_BINARY, parentEnv: buildParentEnv(extraEnv), tempRoot });
 
 const buildRequest = (prompt: string, profile: Partial<AgyRunProfile> = {}): AgyRunRequest => ({
-  modelSlug: "gemini-3.8-flash-low",
+  modelSlug: "gemini-4-hydrogen-low",
   profile: { ...CHAT_PROFILE, ...profile },
   prompt,
 });
@@ -521,6 +521,57 @@ describe("AgyCliAdapter output watching", () => {
   it("removes its temporary directory after a watched run", async () => {
     await runWatched("[[fake-agy:watch-file]] draw");
 
+    expect(readdirSync(tempRoot)).toStrictEqual([]);
+  });
+});
+
+describe("AgyCliAdapter.list", () => {
+  const MODELS_NO_SESSION_BINARY = resolve(import.meta.dirname, "../Testing/FakeAgyModelsNoSession.mjs");
+  const MODELS_EMPTY_BINARY = resolve(import.meta.dirname, "../Testing/FakeAgyModelsEmpty.mjs");
+  const MODELS_SLOW_BINARY = resolve(import.meta.dirname, "../Testing/FakeAgyModelsSlow.mjs");
+  const LIVE_MODEL_ROW_COUNT = 23;
+
+  const buildBinaryAdapter = (binaryPath: string): AgyCliAdapter => new AgyCliAdapter({
+    binaryPath,
+    tempRoot,
+    parentEnv: buildParentEnv(),
+  });
+
+  it("returns the id and label of each model that agy lists", async () => {
+    const models = await buildAdapter().list(DEFAULT_TIMEOUT_MS);
+
+    expect(models).toHaveLength(LIVE_MODEL_ROW_COUNT);
+    expect(models[0]).toStrictEqual({ id: "gemini-4-neon-high", label: "Gemini Neon (High)" });
+  });
+
+  it("removes its temporary directory after listing", async () => {
+    await buildAdapter().list(DEFAULT_TIMEOUT_MS);
+
+    expect(readdirSync(tempRoot)).toStrictEqual([]);
+  });
+
+  it("rejects with the sign-in message when the login is missing", async () => {
+    const adapter = buildBinaryAdapter(MODELS_NO_SESSION_BINARY);
+
+    await expect(adapter.list(DEFAULT_TIMEOUT_MS)).rejects.toThrow(
+      "agy is not logged in: open the login URL and enter the authorization code",
+    );
+  });
+
+  it("rejects with AgyOutputError when agy exits cleanly and lists no model", async () => {
+    const adapter = buildBinaryAdapter(MODELS_EMPTY_BINARY);
+
+    await expect(adapter.list(DEFAULT_TIMEOUT_MS)).rejects.toThrow(
+      "agy output is not usable: agy models listed no model with an id",
+    );
+  });
+
+  it("rejects with the timeout message and removes its directory when agy does not answer", async () => {
+    const adapter = buildBinaryAdapter(MODELS_SLOW_BINARY);
+
+    await expect(adapter.list(SLOW_TIMEOUT_MS)).rejects.toThrow(
+      `agy did not finish within ${SLOW_TIMEOUT_MS} ms and was stopped`,
+    );
     expect(readdirSync(tempRoot)).toStrictEqual([]);
   });
 });

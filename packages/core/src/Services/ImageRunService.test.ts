@@ -12,7 +12,7 @@ import { StubRuntimeUtil, type StubRunResult } from "@antigravity-connector/core
 const PNG_HEADER = [137, 80, 78, 71, 13, 10, 26, 10];
 const PRIVATE_PROMPT = "private-marker-7731 draw a cat";
 const buildQuota = (): ImageQuotaService => new ImageQuotaService({ clock: () => 0 });
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-4-hydrogen";
 
 type OutputFileNameToBytes = Record<string, Uint8Array>;
 

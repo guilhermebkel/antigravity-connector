@@ -10,8 +10,9 @@ const JSON_CONTENT_TYPE = "application/json";
 const SAY_HELLO = "Say hello in one word.";
 const FIXTURES = resolve(import.meta.dirname, "../../packages/protocol/src/Testing/fixtures");
 const SEARCH_ENVELOPE_PATH = join(FIXTURES, "searchEnvelope.json");
+const MODELS_PATH = join(import.meta.dirname, "../../packages/agy/src/Testing/fixtures/agyModels.tsv");
 const AUTHORIZATION = `Bearer ${API_KEY}`;
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-4-hydrogen";
 const CHAT_BODY = { model: MODEL, messages: [{ role: "user", content: SAY_HELLO }] };
 const START_EVENT = "start";
 const END_EVENT = "end";
@@ -33,6 +34,8 @@ describe("the built server, cross-door ordering", () => {
     // Why: the first agy call is held open until the test creates the gate file, so the second call is sent while the first one runs.
     const script = [
       "#!/bin/bash",
+      // Why: the session check runs `agy models` at start-up; it is answered at once so it does not wait for the gate.
+      `if [ "$1" = "models" ]; then cat "${MODELS_PATH}"; exit 0; fi`,
       `echo "${START_EVENT}" >> "${logPath}"`,
       `while [ ! -e "${gatePath}" ]; do sleep 0.05; done`,
       `cat "${SEARCH_ENVELOPE_PATH}"`,
@@ -67,7 +70,7 @@ describe("the built server, cross-door ordering", () => {
     await Promise.all([chat, search]);
     await client.close();
 
-    // Why: the first pair is the startup session check (agy ping), which runs on every boot; each start is followed by its end, so the sequence shows no overlap whichever of the two calls ran first.
-    expect(readRuns(logPath)).toStrictEqual([START_EVENT, END_EVENT, START_EVENT, END_EVENT, START_EVENT, END_EVENT]);
+    // Why: the startup session check and the live model list run `agy models`, which the wrapper answers without logging a run, so only the chat and the tool call are runs; each start is followed by its end, so the sequence shows no overlap whichever of the two ran first.
+    expect(readRuns(logPath)).toStrictEqual([START_EVENT, END_EVENT, START_EVENT, END_EVENT]);
   });
 });

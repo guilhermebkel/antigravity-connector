@@ -15,7 +15,7 @@ const buildService = (respond?: () => Promise<StubRunResult>) => {
 };
 
 const buildRequest = (overrides: Partial<ChatCompletionRequest> = {}): ChatCompletionRequest => ({
-  model: "gemini-3.8-flash",
+  model: "gemini-4-hydrogen",
   messages: [{ role: "user", content: "first" }],
   ...overrides,
 });
@@ -63,7 +63,7 @@ describe("ChatCompletionService conversations", () => {
   it("a known conversation_id used with another model is refused", async () => {
     const { service } = buildService();
     const first = await service.complete(buildRequest());
-    const pending = service.complete(buildRequest({ model: "gemini-4-argon", conversation_id: first.body.conversation_id }));
+    const pending = service.complete(buildRequest({ model: "gemini-4-neon", conversation_id: first.body.conversation_id }));
     const error = await captureError(pending);
 
     expect(error).toMatchObject({ param: "conversation_id" });

@@ -12,7 +12,7 @@ let directory = "";
 
 const buildRequest = (overrides: Partial<AgyRunRequest> = {}): AgyRunRequest => ({
   prompt: "User: hi",
-  modelSlug: "gemini-3.8-flash-low",
+  modelSlug: "gemini-4-hydrogen-low",
   profile: { isPlanMode: true, shouldSkipPermissions: false, timeoutMs: 1000, expectedOutputFileNames: [] },
   ...overrides,
 });

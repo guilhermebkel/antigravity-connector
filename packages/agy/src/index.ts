@@ -32,6 +32,7 @@ export type {
   AgySessionCheckPort,
   AgySessionCheckResult,
 } from "@antigravity-connector/agy/Protocols/AgySessionCheckProtocol.ts";
+export type { AgyModel, AgyModelListPort } from "@antigravity-connector/agy/Protocols/AgyModelListProtocol.ts";
 export { AgyUsageAdapter } from "@antigravity-connector/agy/Adapters/AgyUsageAdapter.ts";
 export type { AgyUsageAdapterOptions } from "@antigravity-connector/agy/Adapters/AgyUsageAdapter.ts";
 export type {

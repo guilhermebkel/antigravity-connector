@@ -8,7 +8,8 @@ export class AgyArgumentUtil {
     outputFormat: AgyOutputFormat = AgyArgumentUtil.DEFAULT_OUTPUT_FORMAT,
     schemaPath?: string,
   ): string[] {
-    const baseArguments = ["-p", request.prompt, "--output-format", outputFormat, "--model", request.modelSlug];
+    const modelArguments = AgyArgumentUtil.buildModelArguments(request);
+    const baseArguments = ["-p", request.prompt, "--output-format", outputFormat, ...modelArguments];
     const planArguments = request.profile.isPlanMode ? ["--mode", "plan"] : [];
     const permissionArguments = request.profile.shouldSkipPermissions ? ["--dangerously-skip-permissions"] : [];
     const conversationArguments = request.conversationId === undefined ? [] : ["--conversation", request.conversationId];
@@ -16,8 +17,14 @@ export class AgyArgumentUtil {
     return [...baseArguments, ...planArguments, ...permissionArguments, ...conversationArguments, ...schemaArguments];
   }
 
+  static buildModelArguments(request: AgyRunRequest): string[] {
+    // Why: the login and the usage read send no model, so agy uses the owner's saved default.
+    return request.modelSlug === undefined ? [] : ["--model", request.modelSlug];
+  }
+
   static buildPromptOnStdin(request: AgyRunRequest): string[] {
-    const baseArguments = ["-p=", "--input-format", "stream-json", "--output-format", "stream-json", "--model", request.modelSlug];
+    const modelArguments = AgyArgumentUtil.buildModelArguments(request);
+    const baseArguments = ["-p=", "--input-format", "stream-json", "--output-format", "stream-json", ...modelArguments];
     const planArguments = request.profile.isPlanMode ? ["--mode", "plan"] : [];
     const permissionArguments = request.profile.shouldSkipPermissions ? ["--dangerously-skip-permissions"] : [];
     const conversationArguments = request.conversationId === undefined ? [] : ["--conversation", request.conversationId];

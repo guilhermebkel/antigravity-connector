@@ -7,7 +7,7 @@ describe("ChatCompletionResponseSchema", () => {
       id: "chatcmpl-1",
       object: "chat.completion",
       created: 1700000000,
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       choices: [
         {
           index: 0,

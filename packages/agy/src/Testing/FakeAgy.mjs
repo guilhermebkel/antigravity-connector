@@ -32,6 +32,9 @@ const STDIN_FORMAT_FLAG = "--input-format";
 const LATE_FILE_DELAY_MS = 300;
 const PARTIAL_FILE_DELAY_MS = 300;
 const HALF_PNG_BYTES = 20;
+const MODELS_SUBCOMMAND = "models";
+const MODELS_FIXTURE = "agyModels.tsv";
+const MODELS_HEADER = "Fetching available models...\n";
 
 const readFixture = (fileName) => readFileSync(new URL(fileName, FIXTURES_DIRECTORY), "utf8");
 const readChatEnvelope = () => JSON.parse(readFixture("chatEnvelope.json"));
@@ -347,6 +350,11 @@ const watchHandlers = {
   },
 };
 
+const runModels = () => {
+  process.stderr.write(MODELS_HEADER);
+  process.stdout.write(readFixture(MODELS_FIXTURE));
+};
+
 const runWatchMode = async () => {
   writeLine(readStreamLines(CHAT_STREAM_FIXTURE)[0]);
   const line = await readFirstStdinLine();
@@ -365,6 +373,10 @@ const runWatchMode = async () => {
 
 const runMain = async () => {
   const args = process.argv.slice(ARGUMENTS_OFFSET);
+  if (args[0] === MODELS_SUBCOMMAND) {
+    runModels();
+    return;
+  }
   if (args.includes(STDIN_FORMAT_FLAG)) {
     await runWatchMode();
     return;

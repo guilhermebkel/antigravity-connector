@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FixtureUtil } from "@antigravity-connector/protocol/Testing/FixtureUtil.ts";
 import { ChatCompletionRequestSchema } from "@antigravity-connector/protocol/Schemas/ChatCompletionRequestSchema.ts";
 
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-4-hydrogen";
 
 const MINIMAL_BODY = {
   model: MODEL,

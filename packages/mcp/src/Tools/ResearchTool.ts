@@ -11,7 +11,7 @@ import { ToolJobUtil } from "@antigravity-connector/mcp/Utils/ToolJobUtil.ts";
 export type ResearchToolOptions = { dailyLimit: number };
 
 export class ResearchTool implements McpToolPort<ResearchInput, ToolJobOutput> {
-  static readonly DEFAULT_MODEL = "gemini-3.8-flash";
+  static readonly DEFAULT_MODEL = "gemini-4-hydrogen";
 
   static readonly MS_PER_SECOND = 1000;
 

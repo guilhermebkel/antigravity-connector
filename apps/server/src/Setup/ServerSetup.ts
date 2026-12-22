@@ -72,6 +72,7 @@ export class ServerSetup {
           runService: runtime.runService,
           loginService: runtime.loginService,
           imageService: runtime.imageService,
+          modelIdSource: runtime.modelListService,
           clock,
         });
       },
@@ -123,6 +124,7 @@ export class ServerSetup {
     );
     ServerSetup.logStorage(options);
     void server.runtime.checkSession();
+    server.runtime.modelListService.startRefreshing();
     return server;
   }
 

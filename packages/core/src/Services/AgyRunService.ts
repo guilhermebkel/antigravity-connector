@@ -7,6 +7,8 @@ import type { RunObserver, RunProgressEvent } from "@antigravity-connector/core/
 import type { QueueHooks } from "@antigravity-connector/core/Protocols/QueueHooksProtocol.ts";
 import type { CallLogPort, CallRecord, CallStatus } from "@antigravity-connector/core/Protocols/CallLogProtocol.ts";
 import { ModelNotFoundError } from "@antigravity-connector/core/Errors/ModelNotFoundError.ts";
+import { ModelUnavailableError } from "@antigravity-connector/core/Errors/ModelUnavailableError.ts";
+import type { AgyModelListService } from "@antigravity-connector/core/Services/AgyModelListService.ts";
 import { DailyLimitService } from "@antigravity-connector/core/Services/DailyLimitService.ts";
 import { QueueService } from "@antigravity-connector/core/Services/QueueService.ts";
 import { AgySessionService } from "@antigravity-connector/core/Services/AgySessionService.ts";
@@ -20,6 +22,7 @@ export type AgyRunServiceOptions = {
   queue: QueueService;
   limits: DailyLimitService;
   session: AgySessionService;
+  modelList: AgyModelListService;
   baseTimeoutMs: number;
   clock: () => number;
   logSink: LogSink;
@@ -56,6 +59,8 @@ export class AgyRunService {
 
   static readonly OUTPUT_MISSING_CODE = "output_missing";
 
+  static readonly UNKNOWN_MODEL_TEXT = "is not recognized as a known model";
+
   static readonly RESULT_TO_LEVEL: Readonly<Record<CallResult, "info" | "warn" | "error">> = {
     success: "info",
     error: "error",
@@ -69,6 +74,8 @@ export class AgyRunService {
   private readonly limits: DailyLimitService;
 
   private readonly session: AgySessionService;
+
+  private readonly modelList: AgyModelListService;
 
   private readonly baseTimeoutMs: number;
 
@@ -85,6 +92,7 @@ export class AgyRunService {
     this.queue = options.queue;
     this.limits = options.limits;
     this.session = options.session;
+    this.modelList = options.modelList;
     this.baseTimeoutMs = options.baseTimeoutMs;
     this.clock = options.clock;
     this.logSink = options.logSink;
@@ -111,13 +119,14 @@ export class AgyRunService {
       const hooks = AgyRunService.buildHooks(observer);
       result = await this.queue.run(() => this.runChecked(request, signal, guards.beforeStart), signal, hooks);
     } catch (error: unknown) {
+      const failure = this.translateFailure(error, input.model);
       this.handleFailure(error);
       this.logCall(kind, input, startedAtMs, {
         result: "error",
-        errorCode: AgyRunService.readCode(error),
-        detail: AgyRunService.buildFailureDetail(error),
+        errorCode: AgyRunService.readCode(failure),
+        detail: AgyRunService.buildFailureDetail(failure),
       });
-      throw error;
+      throw failure;
     }
     // Why: when the caller checked the result, the picture was found by the check, so the file names do not decide the outcome.
     const outcome = AgyRunService.buildFinishedOutcome(request, result, guards.checkResult !== undefined);
@@ -196,9 +205,10 @@ export class AgyRunService {
       const outcome: CallOutcome = usage === undefined ? { result: "stopped" } : { result: "success", usage };
       this.logCall(kind, input, startedAtMs, outcome);
     } catch (error: unknown) {
+      const failure = this.translateFailure(error, input.model);
       this.handleFailure(error);
-      this.logCall(kind, input, startedAtMs, { result: "error", errorCode: AgyRunService.readCode(error) });
-      throw error;
+      this.logCall(kind, input, startedAtMs, { result: "error", errorCode: AgyRunService.readCode(failure) });
+      throw failure;
     } finally {
       signal?.removeEventListener("abort", onAbort);
       controller.abort();
@@ -235,6 +245,9 @@ export class AgyRunService {
     if (modelSlug === undefined) {
       throw new ModelNotFoundError(input.model);
     }
+    if (!this.modelList.isKnown(modelSlug)) {
+      throw new ModelUnavailableError(input.model, this.modelList.listAvailableModelIds());
+    }
     const attachments = input.attachments ?? [];
     return {
       attachments,
@@ -244,6 +257,23 @@ export class AgyRunService {
       conversationId: input.conversationId,
       jsonSchema: input.jsonSchema,
     };
+  }
+
+  private translateFailure(error: unknown, modelId: string): unknown {
+    if (!AgyRunService.isUnknownModelFailure(error)) {
+      return error;
+    }
+    // Why: agy refused the slug, so the live list has changed; refresh it now so the next call is checked against the new list.
+    void this.modelList.refresh();
+    return new ModelUnavailableError(modelId, this.modelList.listAvailableModelIds());
+  }
+
+  static isUnknownModelFailure(error: unknown): boolean {
+    if (!(error instanceof AgyFailedError)) {
+      return false;
+    }
+    const texts = [error.stderrExcerpt, error.envelopeError ?? ""];
+    return texts.some((text) => text.includes(AgyRunService.UNKNOWN_MODEL_TEXT));
   }
 
   private handleFailure(error: unknown): void {

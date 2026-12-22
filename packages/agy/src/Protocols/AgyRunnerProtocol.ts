@@ -15,7 +15,7 @@ export type AgyAttachment = {
 
 export type AgyRunRequest = {
   prompt: string;
-  modelSlug: string;
+  modelSlug?: string;
   profile: AgyRunProfile;
   conversationId?: string;
   jsonSchema?: string;

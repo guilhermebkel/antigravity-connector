@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgySessionCheckPort, AgySessionCheckResult } from "@antigravity-connector/agy";
+import type { AgyModel, AgySessionCheckPort, AgySessionCheckResult } from "@antigravity-connector/agy";
 import { AgySessionRequiredError } from "@antigravity-connector/agy";
 import { AgySessionService } from "@antigravity-connector/core/Services/AgySessionService.ts";
 import { AgyUnavailableError } from "@antigravity-connector/core/Errors/AgyUnavailableError.ts";
@@ -50,6 +50,35 @@ describe("AgySessionService", () => {
 
     expect(loginLines).toHaveLength(1);
     expect(loginLines[0]).toContain("POST /v1/auth");
+  });
+
+  it("moves to login_required without a URL when the live list check says the login is missing", async () => {
+    const lines: string[] = [];
+    const check = buildScriptedCheck({ kind: "login_required" });
+    const service = createService(check, { now: 0 }, lines);
+
+    await service.check();
+
+    expect(service.getStatus()).toStrictEqual({ kind: "login_required" });
+    await expect(service.ensureConnected()).rejects.toBeInstanceOf(AgySessionRequiredError);
+  });
+
+  it("logs the login line without a loginUrl field when agy gave no URL", async () => {
+    const lines: string[] = [];
+    const check = buildScriptedCheck({ kind: "login_required" });
+    const service = createService(check, { now: 0 }, lines);
+
+    await service.check();
+
+    expect(lines.map((line) => JSON.parse(line) as unknown)).toStrictEqual([
+      {
+        time: "1970-01-01T00:00:00.000Z",
+        level: "warn",
+        event: "agy.login.required",
+        command: "GET /v1/auth, then POST /v1/auth with the code",
+        message: "agy is not logged in: GET /v1/auth gives the login link; POST the code to /v1/auth",
+      },
+    ]);
   });
 
   it("moves from connected to login_required when a run reports the session is missing", async () => {
@@ -114,5 +143,46 @@ describe("AgySessionService.assertNotKnownDown", () => {
     expect(() => {
       service.assertNotKnownDown();
     }).toThrow(AgySessionRequiredError);
+  });
+});
+
+describe("AgySessionService.check with the live model list", () => {
+  it("hands the models of a connected check to onModels", async () => {
+    const models = [{ id: "gemini-4-neon-low", label: "Gemini Neon (Low)" }];
+    const received: AgyModel[][] = [];
+    const check = buildScriptedCheck({ kind: "connected", models });
+    const service = new AgySessionService({
+      checkPort: check.port,
+      clock: () => 0,
+      minRecheckIntervalMs: RECHECK_MS,
+      logSink: () => undefined,
+      secrets: [],
+      onModels: (list) => {
+        received.push([...list]);
+      },
+    });
+
+    await service.check();
+
+    expect(received).toStrictEqual([models]);
+  });
+
+  it("does not call onModels when the check found no list", async () => {
+    const received: AgyModel[][] = [];
+    const check = buildScriptedCheck({ kind: "unavailable", reason: "agy did not answer" });
+    const service = new AgySessionService({
+      checkPort: check.port,
+      clock: () => 0,
+      minRecheckIntervalMs: RECHECK_MS,
+      logSink: () => undefined,
+      secrets: [],
+      onModels: (list) => {
+        received.push([...list]);
+      },
+    });
+
+    await service.check();
+
+    expect(received).toStrictEqual([]);
   });
 });

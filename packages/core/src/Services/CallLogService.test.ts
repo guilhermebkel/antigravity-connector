@@ -13,7 +13,7 @@ import { StubRuntimeUtil } from "@antigravity-connector/core/Testing/StubRuntime
 import type { CallRecord } from "@antigravity-connector/core/Protocols/CallLogProtocol.ts";
 
 const NOW_MS = Date.UTC(2026, 10, 14, 12, 0, 0);
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-4-hydrogen";
 const PRIVATE_MARKER = "private-marker-7731";
 const EXPECTED_COLUMNS = [
   "id", "started_at", "door", "route_or_tool", "kind", "model", "duration_ms",

@@ -16,10 +16,10 @@ const writeAndCollect = (metadata: LogFieldToValue): string[] => {
 
 describe("LogUtil.write", () => {
   it("writes one JSON line with the level, the time, the event and the metadata", () => {
-    const lines = writeAndCollect({ model: "gemini-3.8-flash", durationMs: 4300 });
+    const lines = writeAndCollect({ model: "gemini-4-hydrogen", durationMs: 4300 });
 
     expect(lines).toStrictEqual([
-      "{\"time\":\"2026-11-14T10:00:00.000Z\",\"level\":\"info\",\"event\":\"chat_call\",\"model\":\"gemini-3.8-flash\",\"durationMs\":4300}",
+      "{\"time\":\"2026-11-14T10:00:00.000Z\",\"level\":\"info\",\"event\":\"chat_call\",\"model\":\"gemini-4-hydrogen\",\"durationMs\":4300}",
     ]);
   });
 

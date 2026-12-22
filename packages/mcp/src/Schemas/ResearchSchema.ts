@@ -6,5 +6,5 @@ const RESEARCH_TOPIC_MAX_LENGTH = 2000;
 
 export const ResearchInputSchema: z.ZodType<ResearchInput> = z.strictObject({
   topic: z.string().trim().min(1).max(RESEARCH_TOPIC_MAX_LENGTH),
-  model: ModelIdSchema.optional().describe(ModelInfoUtil.buildFieldDescription("The model that writes the report. Argon for broad, demanding topics; Hydrogen when speed matters more. Avoid Carbon, which tends to plan instead of writing.")),
+  model: ModelIdSchema.optional().describe(ModelInfoUtil.buildFieldDescription("The model that writes the report. Hydrogen is the default; Neon for broad, demanding topics. Avoid Carbon, which tends to plan instead of writing.")),
 });

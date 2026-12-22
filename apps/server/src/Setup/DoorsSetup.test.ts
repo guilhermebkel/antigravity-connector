@@ -12,7 +12,7 @@ import { ServerSetup, type RunningServer } from "@antigravity-connector/server/S
 const API_KEY = "test-api-key-0123456789abcdef";
 const JSON_HEADERS = { "content-type": "application/json" };
 const SAY_HELLO = "Say hello in one word.";
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-4-hydrogen";
 const SAY_HELLO_BODY = { model: MODEL, messages: [{ role: "user", content: SAY_HELLO }] };
 type ChatBody = {
   choices: { message: { content: string } }[];
@@ -22,6 +22,8 @@ const FAKE_AGY = resolve(import.meta.dirname, "../../../../packages/agy/src/Test
 const FIXTURES_DIRECTORY = resolve(import.meta.dirname, "../../../../packages/protocol/src/Testing/fixtures");
 const CHAT_FIXTURE = join(FIXTURES_DIRECTORY, "chatEnvelope.json");
 const SEARCH_FIXTURE = join(FIXTURES_DIRECTORY, "searchEnvelope.json");
+const MODELS_FIXTURE = resolve(import.meta.dirname, "../../../../packages/agy/src/Testing/fixtures/agyModels.tsv");
+const MODELS_SUBCOMMAND = "models";
 const SESSION_HEADER = "mcp-session-id";
 const CHAT_PATH = "/v1/chat/completions";
 const SHUTDOWN_GRACE_MS = 2000;
@@ -138,7 +140,7 @@ describe("the two doors on the server", () => {
       "#!/bin/bash",
       `echo "${START_MARK} $(date +%s%N)" >> "${logPath}"`,
       `sleep ${SLOW_AGY_MS / 1000}`,
-      `cat "${SEARCH_FIXTURE}"`,
+      `if [ "$1" = "${MODELS_SUBCOMMAND}" ]; then cat "${MODELS_FIXTURE}"; else cat "${SEARCH_FIXTURE}"; fi`,
       `echo "${END_MARK} $(date +%s%N)" >> "${logPath}"`,
       "",
     ].join("\n"));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ChatCompletionChunkSchema } from "@antigravity-connector/protocol/Schemas/ChatCompletionChunkSchema.ts";
 
-const BASE = { id: "chatcmpl-1", created: 1700000000, model: "gemini-3.8-flash" };
+const BASE = { id: "chatcmpl-1", created: 1700000000, model: "gemini-4-hydrogen" };
 
 describe("ChatCompletionChunkSchema", () => {
   it("parses a text delta", () => {

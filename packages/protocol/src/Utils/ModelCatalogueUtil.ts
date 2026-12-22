@@ -1,6 +1,8 @@
 import type { ModelId, ReasoningEffort } from "@antigravity-connector/protocol/Protocols/ModelIdProtocol.ts";
 
 export class ModelCatalogueUtil {
+  // Why: a slug is the first column of `agy models`. agy checks --model against the account's live list, which
+  // Google changes without a new agy version, so this catalogue must match that list; see ADR 0021.
   static readonly MODEL_ID_TO_EFFORT_TO_SLUG: Readonly<Record<ModelId, Readonly<Record<ReasoningEffort, string>>>> = {
     "gemini-4-neon": {
       low: "gemini-4-neon-low",
@@ -17,20 +19,21 @@ export class ModelCatalogueUtil {
       medium: "gemini-4-carbon-medium",
       high: "gemini-4-carbon-high",
     },
-    "gemini-4-argon": {
-      low: "gemini-4-argon-low",
-      medium: "gemini-4-argon-medium",
-      high: "gemini-4-argon-high",
-    },
-    "gemini-3.8-flash": {
-      low: "gemini-3.8-flash-low",
-      medium: "gemini-3.8-flash-medium",
-      high: "gemini-3.8-flash-high",
-    },
   };
 
   static listModelIds(): string[] {
     return Object.keys(ModelCatalogueUtil.MODEL_ID_TO_EFFORT_TO_SLUG);
+  }
+
+  static listSlugsOf(modelId: string): string[] {
+    if (!Object.hasOwn(ModelCatalogueUtil.MODEL_ID_TO_EFFORT_TO_SLUG, modelId)) {
+      return [];
+    }
+    return Object.values(ModelCatalogueUtil.MODEL_ID_TO_EFFORT_TO_SLUG[modelId as ModelId]);
+  }
+
+  static listAllSlugs(): string[] {
+    return ModelCatalogueUtil.listModelIds().flatMap((modelId) => ModelCatalogueUtil.listSlugsOf(modelId));
   }
 
   static resolveSlug(modelId: string, effort: string): string | undefined {

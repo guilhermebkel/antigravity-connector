@@ -1,10 +1,11 @@
-import type { RunKind } from "@antigravity-connector/protocol";
+import { ModelCatalogueUtil, type RunKind } from "@antigravity-connector/protocol";
+import { AgyModelListService } from "@antigravity-connector/core/Services/AgyModelListService.ts";
 import { AgyRunService } from "@antigravity-connector/core/Services/AgyRunService.ts";
 import { AgySessionService } from "@antigravity-connector/core/Services/AgySessionService.ts";
 import { DailyLimitService } from "@antigravity-connector/core/Services/DailyLimitService.ts";
 import { QueueService } from "@antigravity-connector/core/Services/QueueService.ts";
 import { RecordingCallLog } from "@antigravity-connector/core/Testing/RecordingCallLog.ts";
-import type { AgyRunRequest } from "@antigravity-connector/agy";
+import type { AgyModel, AgyRunRequest } from "@antigravity-connector/agy";
 import { AgyUsageService } from "@antigravity-connector/core/Services/AgyUsageService.ts";
 import { StubUsageUtil } from "@antigravity-connector/core/Testing/StubUsageUtil.ts";
 import { AgyLoginService } from "@antigravity-connector/core/Services/AgyLoginService.ts";
@@ -12,7 +13,7 @@ import { StubLoginPort } from "@antigravity-connector/core/Testing/StubLoginPort
 
 export type StubRunRequest = {
   prompt: string;
-  modelSlug: string;
+  modelSlug?: string;
   conversationId?: string;
   jsonSchema?: string;
   attachmentNames?: readonly string[];
@@ -91,6 +92,7 @@ export type StubRuntime = {
   callLog: RecordingCallLog;
   loginService: AgyLoginService;
   usageService: AgyUsageService;
+  modelListService: AgyModelListService;
 };
 
 export class StubRuntimeUtil {
@@ -161,11 +163,20 @@ export class StubRuntimeUtil {
       secrets: [],
     });
     const queue = new QueueService({ maxWaitMs: options.maxWaitMs ?? StubRuntimeUtil.MAX_WAIT_MS, concurrency: 1 });
+    const modelListService = new AgyModelListService({
+      queue,
+      port: { list: () => Promise.resolve(StubRuntimeUtil.buildLiveModels()) },
+      timeoutMs: StubRuntimeUtil.MAX_WAIT_MS,
+      clock: () => 0,
+      logSink: () => undefined,
+      secrets: [],
+    });
     const runService = new AgyRunService({
       runner,
       session,
       callLog,
       queue,
+      modelList: modelListService,
       limits: new DailyLimitService({
         runKindToLimit: StubRuntimeUtil.buildLimits(options.limits ?? {}),
         clock: () => new Date(0),
@@ -189,7 +200,11 @@ export class StubRuntimeUtil {
       secrets: [],
     });
     const usageService = new AgyUsageService({ session, port: StubUsageUtil.buildPort(), clock: () => 0 });
-    return { runService, requests, callLog, loginService, usageService };
+    return { runService, requests, callLog, loginService, usageService, modelListService };
+  }
+
+  static buildLiveModels(): AgyModel[] {
+    return ModelCatalogueUtil.listAllSlugs().map((id) => ({ id, label: id }));
   }
 
   static buildRecord(request: AgyRunRequest): StubRunRequest {

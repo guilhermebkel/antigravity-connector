@@ -25,7 +25,7 @@ const buildAdapter = (response: string) => {
       yield* [];
     })(),
   };
-  const adapter = new AgyUsageAdapter({ runner, modelSlug: "gemini-3.8-flash-low", timeoutMs: 5000 });
+  const adapter = new AgyUsageAdapter({ runner, timeoutMs: 5000 });
   return { adapter, requests };
 };
 
@@ -35,6 +35,7 @@ describe("AgyUsageAdapter", () => {
     const report = await adapter.read();
 
     expect(requests[0]?.prompt).toBe("/usage");
+    expect(requests[0]?.modelSlug).toBeUndefined();
     expect(requests[0]?.profile.isPlanMode).toBe(true);
     expect(report.buckets[0]).toMatchObject({ group: "Gemini Models", window: "weekly", remainingPercent: 99 });
   });
@@ -61,7 +62,7 @@ describe("AgyUsageAdapter", () => {
     it("reads the usage table the fake prints for /usage", async () => {
       const parentEnv = { PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, HOME: tempRoot, LANG: "C.UTF-8" };
       const runner = new AgyCliAdapter({ binaryPath: FAKE_BINARY, tempRoot, parentEnv });
-      const adapter = new AgyUsageAdapter({ runner, modelSlug: "gemini-3.8-flash-low", timeoutMs: 20000 });
+      const adapter = new AgyUsageAdapter({ runner, timeoutMs: 20000 });
       const report = await adapter.read();
 
       expect(report.buckets).toHaveLength(4);

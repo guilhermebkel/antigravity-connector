@@ -31,7 +31,7 @@ const readChatBody = (response: { body: string }): ChatCompletionResponse => {
 const readModelList = (response: { body: string }): ModelList => JSON.parse(response.body) as ModelList;
 
 const buildChatBody = (overrides: Record<string, unknown> = {}): string => JSON.stringify({
-  model: "gemini-3.8-flash",
+  model: "gemini-4-hydrogen",
   messages: [{ role: "user", content: "Say hello in one word." }],
   ...overrides,
 });
@@ -114,8 +114,6 @@ describe("ApiSetup", () => {
       "gemini-4-neon",
       "gemini-4-hydrogen",
       "gemini-4-carbon",
-      "gemini-4-argon",
-      "gemini-3.8-flash",
     ]);
   });
 
@@ -249,7 +247,7 @@ describe("ApiSetup", () => {
     const runtime = StubRuntimeUtil.build();
     app = await buildApp(runtime);
     await app.inject({ method: "POST", url: CHAT_PATH, headers: API_KEY_HEADER, payload: buildChatBody() });
-    expect(runtime.requests[0]?.modelSlug).toBe("gemini-3.8-flash-medium");
+    expect(runtime.requests[0]?.modelSlug).toBe("gemini-4-hydrogen-medium");
     const invalid = await app.inject({
       method: "POST",
       url: CHAT_PATH,

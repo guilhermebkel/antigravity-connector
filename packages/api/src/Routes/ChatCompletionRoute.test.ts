@@ -29,7 +29,7 @@ const post = (server: FastifyInstance, payload: Record<string, unknown>) => serv
   method: "POST",
   url: CHAT_PATH,
   headers: JSON_HEADERS,
-  payload: JSON.stringify({ model: "gemini-3.8-flash", messages: [{ role: "user", content: "hi" }], ...payload }),
+  payload: JSON.stringify({ model: "gemini-4-hydrogen", messages: [{ role: "user", content: "hi" }], ...payload }),
 });
 
 afterEach(async () => {
