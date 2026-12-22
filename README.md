@@ -150,7 +150,7 @@ The file name and the exact key names differ between clients, so check the MCP p
 | --- | --- |
 | Base URL | `https://connector.your-domain.com/v1` |
 | API key | your `API_KEY` |
-| Model | `gemini-4-hydrogen` (list them with `GET /v1/models`) |
+| Model | `gemini-4-hydrogen` (list them with `GET /v1/models`, which shows the models this login has now) |
 
 ### Ask
 
@@ -329,6 +329,7 @@ Decisions are in [`docs/adr/`](docs/adr/), vocabulary in [`GLOSSARY.md`](GLOSSAR
 - **`/health` says `login_required` after a restart.** The login is gone: the volume was removed or the image was rebuilt without it. Log in again (see above). A restart or a recreate with the same volume keeps the login.
 - **`503` with `queue_timeout`.** Another call held the queue longer than `QUEUE_MAX_WAIT_MS`. Retry in a moment.
 - **`429` with `daily_limit_reached`.** The limit for that kind is used up. It resets at the next UTC midnight, and the message says when.
+- **`503` with `model_unavailable`.** The model is not on this login right now, because Google changed the models that the login can use. The message names the models that are available now, and `GET /v1/models` lists the same ones. Retry with one of them.
 - **`504` with `agy_timeout`.** The call ran longer than `AGY_TIMEOUT_MS` and was stopped. Ask a shorter question.
 - **`502` with `agy_failed`.** agy failed. The container logs show the cause without the prompt or the answer.
 - **The container stops at once with a message about `API_KEY`.** `.env` is missing the key, or the key is shorter than 24 characters.

@@ -20,11 +20,16 @@ agy's changelog, which is in the binary, says that `--model` and `/model` accept
 - **Efforts** are `low`, `medium` and `high`. `xhigh` is not offered ([0017](0017-audio-and-video-tools-by-upload.md)), although the live list has it for some models.
 - **Removed:** `gemini-3.8-flash`, and `gemini-4-argon`, which is not in the live list.
 - **Not added:** `Gemini Helium`. Its role has not been measured.
-- **Default model** for every MCP tool, for the `/v1` image route and for the session check: `gemini-4-hydrogen`. The session check runs at `low` effort.
+- **Default model** for every MCP tool and for the `/v1` image route: `gemini-4-hydrogen`.
+- **Live list.** The server reads `agy models` (tab-separated, no header; the header text goes to stderr). It reads the list in the session check, which spends no quota because it runs no model, and then every six hours (`AgyModelListService`). A failed refresh keeps the last list and logs `model.list.failed`.
+- **Session check** runs `agy models`, not a model call. A login that has no list is `unavailable`, with the reason `agy is not signed in: call GET /v1/auth to start the login`. A retired model therefore cannot stop every tool.
+- **A slug the live list lacks** is refused before agy runs, with `model_unavailable` (HTTP 503, `server_error` on `/v1`; a tool error on MCP). The message names the models that are available now. When agy refuses a slug with `is not recognized as a known model`, the server refreshes the list and gives the same error.
+- **`GET /v1/models`** lists the public ids that have at least one slug in the live list. Before the first list it lists every catalogue id. The MCP enums stay static.
+- **Staleness log.** When the live list and the catalogue differ, the server logs `model.catalogue.stale` once per change, with the number of missing slugs, the missing slugs and the new Gemini families. The server does not change the catalogue itself; that is a code change in `ModelCatalogueUtil`.
 
 ## Consequences
 
-- The session check shares the catalogue with the tools. A catalogue that no longer matches the live list stops every tool, so the catalogue must be compared with the live list whenever it changes. The test reads `packages/protocol/src/Testing/fixtures/agyModels.tsv`; refresh that copy from `agy models` when the catalogue changes.
-- The fixture is a copy from one login on 2026-12-22. Google can change the live list at any time, so the test proves only that the catalogue matched on that date.
-- The server does not compare the catalogue with the live list at run time, so a retired model is found only when a call fails.
-- Follow-up, not done here: read `agy models` at start-up (tab-separated, no header; the header text goes to stderr), compare it with the catalogue, and make the session check independent of the catalogue so that one retired model cannot stop every tool.
+- The session check does not depend on the catalogue, so a model that Google retires cannot stop every tool. A call for a retired model fails only that call, with `model_unavailable`.
+- A new model that the catalogue lacks is not offered to clients until the catalogue is changed. The staleness log says so, but nothing adds the model by itself.
+- The test reads `packages/protocol/src/Testing/fixtures/agyModels.tsv`; refresh that copy from `agy models` when the catalogue changes. The fixture is a copy from one login on 2026-12-22, so the test proves only that the catalogue matched on that date.
+- The live list is per login. Two logins can show different lists, and the server keeps one list, the one of the login it runs with.
