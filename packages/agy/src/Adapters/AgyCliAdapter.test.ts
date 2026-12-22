@@ -48,7 +48,7 @@ const buildAdapter = (extraEnv: AgyEnvNameToValue = {}): AgyCliAdapter =>
   new AgyCliAdapter({ binaryPath: FAKE_BINARY, parentEnv: buildParentEnv(extraEnv), tempRoot });
 
 const buildRequest = (prompt: string, profile: Partial<AgyRunProfile> = {}): AgyRunRequest => ({
-  modelSlug: "gemini-hydrogen-low",
+  modelSlug: "gemini-4-hydrogen-low",
   profile: { ...CHAT_PROFILE, ...profile },
   prompt,
 });

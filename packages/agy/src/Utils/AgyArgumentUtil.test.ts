@@ -8,7 +8,7 @@ const CHAT_PROFILE = { isPlanMode: true, shouldSkipPermissions: false, timeoutMs
 
 describe("AgyArgumentUtil.build", () => {
   it("builds a plan-mode chat run as one argument array", () => {
-    const args = AgyArgumentUtil.build({ prompt: "User: hi", modelSlug: "gemini-hydrogen-low", profile: CHAT_PROFILE });
+    const args = AgyArgumentUtil.build({ prompt: "User: hi", modelSlug: "gemini-4-hydrogen-low", profile: CHAT_PROFILE });
 
     expect(args).toStrictEqual([
       "-p",
@@ -16,7 +16,7 @@ describe("AgyArgumentUtil.build", () => {
       OUTPUT_FORMAT_FLAG,
       JSON_FORMAT,
       "--model",
-      "gemini-hydrogen-low",
+      "gemini-4-hydrogen-low",
       "--mode",
       "plan",
     ]);
@@ -25,7 +25,7 @@ describe("AgyArgumentUtil.build", () => {
   it("adds the permission flag, the conversation and the schema when the profile asks for them", () => {
     const args = AgyArgumentUtil.build({
       prompt: "User: draw",
-      modelSlug: "gemini-argon-high",
+      modelSlug: "gemini-4-neon-high",
       profile: { ...CHAT_PROFILE, isPlanMode: false, shouldSkipPermissions: true },
       conversationId: "00000000-0000-4000-8000-000000000000",
     }, JSON_FORMAT, "schema.json");
@@ -36,7 +36,7 @@ describe("AgyArgumentUtil.build", () => {
       OUTPUT_FORMAT_FLAG,
       JSON_FORMAT,
       "--model",
-      "gemini-argon-high",
+      "gemini-4-neon-high",
       "--dangerously-skip-permissions",
       "--conversation",
       "00000000-0000-4000-8000-000000000000",

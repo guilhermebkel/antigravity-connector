@@ -114,7 +114,6 @@ describe("ApiSetup", () => {
       "gemini-4-neon",
       "gemini-4-hydrogen",
       "gemini-4-carbon",
-      "gemini-4-argon",
     ]);
   });
 
@@ -248,7 +247,7 @@ describe("ApiSetup", () => {
     const runtime = StubRuntimeUtil.build();
     app = await buildApp(runtime);
     await app.inject({ method: "POST", url: CHAT_PATH, headers: API_KEY_HEADER, payload: buildChatBody() });
-    expect(runtime.requests[0]?.modelSlug).toBe("gemini-hydrogen-medium");
+    expect(runtime.requests[0]?.modelSlug).toBe("gemini-4-hydrogen-medium");
     const invalid = await app.inject({
       method: "POST",
       url: CHAT_PATH,

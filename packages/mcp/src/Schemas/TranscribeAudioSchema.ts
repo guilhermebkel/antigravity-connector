@@ -9,5 +9,5 @@ export const TranscribeAudioInputSchema: z.ZodType<TranscribeAudioInput> = z.str
   file: buildUploadFileSchema("audio"),
   language: z.string().trim().min(1).max(LANGUAGE_MAX_LENGTH).optional(),
   format: z.enum(["plain", "timestamped"]).optional(),
-  model: ModelIdSchema.optional().describe(ModelInfoUtil.buildFieldDescription("The model that listens to the audio. Hydrogen is the default and the best value; Neon or Argon when you want a more capable model.")),
+  model: ModelIdSchema.optional().describe(ModelInfoUtil.buildFieldDescription("The model that listens to the audio. Hydrogen is the default and the best value; Neon when you want a more capable model.")),
 });

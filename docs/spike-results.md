@@ -69,7 +69,7 @@ Conclusion: no profile here needed `--dangerously-skip-permissions` to run unatt
 
 ## S6. Reasoning effort
 
-Historical: the slugs in this section are from agy 1.5.9. For the current names see [ADR 0021](adr/0021-model-catalogue-follows-the-live-list.md).
+Historical: the slugs in this section are from agy 1.5.9 and are no longer valid. `gemini-3.8-flash` and `gemini-4-argon` are retired, and the Neon, Carbon and Hydrogen slugs are the `gemini-4-<family>-<effort>` ids of the live list. For the current rule see [ADR 0021](adr/0021-model-catalogue-follows-the-live-list.md).
 
 Measured:
 

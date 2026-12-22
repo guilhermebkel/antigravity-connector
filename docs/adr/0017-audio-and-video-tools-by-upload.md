@@ -2,7 +2,7 @@
 
 Status: accepted (2026-11-27). Extends [0015](0015-upload-link-for-reference-images.md): the upload link also takes audio and video, and two MCP tools read them. The agy version in the image moves from 1.5.9 to 1.5.18.
 
-Note (2026-12-22): the model names and the `gemini-3.8-flash` ids here are superseded by [0021](0021-model-catalogue-follows-the-live-list.md), which follows the live model list.
+Note (2026-12-22): the model list here (with `gemini-4-argon`) and the `gemini-3.8-flash` ids are superseded by [0021](0021-model-catalogue-follows-the-live-list.md). The slugs are the ids of the live list, and Argon is gone.
 
 ## Context
 
