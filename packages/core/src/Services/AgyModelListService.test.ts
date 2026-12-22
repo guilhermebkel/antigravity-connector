@@ -9,6 +9,7 @@ const HYDROGEN_LOW = "gemini-4-hydrogen-low";
 const HYDROGEN_HIGH = "gemini-4-hydrogen-high";
 const CARBON_LOW = "gemini-4-carbon-low";
 const HELIUM_LOW = "gemini-helium-low";
+const HELIUM_FAMILY = "gemini-helium";
 const FAMILY_IDS = ["gemini-4-neon", "gemini-4-hydrogen", "gemini-4-carbon"];
 const CLOCK_ISO = "2023-11-14T22:13:20.000Z";
 const TIMEOUT_MS = 20000;
@@ -119,10 +120,53 @@ describe("AgyModelListService staleness log", () => {
       {
         time: CLOCK_ISO,
         level: "warn",
-        event: "model.catalogue.stale",
+        event: AgyModelListService.STALE_EVENT,
         missingSlugCount: 1,
         missingSlugs: CARBON_LOW,
-        newFamilies: "gemini-helium",
+        newFamilies: HELIUM_FAMILY,
+      },
+    ]);
+  });
+
+  it("logs a new family alone at info, since no model the server offers is gone", () => {
+    const lines: string[] = [];
+    const service = buildService(buildScriptedPort([]), lines);
+
+    service.applyModels(buildModels([...ALL_SLUGS, HELIUM_LOW]));
+
+    expect(lines.map((line) => JSON.parse(line) as unknown)).toStrictEqual([
+      {
+        time: CLOCK_ISO,
+        level: "info",
+        event: AgyModelListService.STALE_EVENT,
+        missingSlugCount: 0,
+        newFamilies: HELIUM_FAMILY,
+      },
+    ]);
+  });
+
+  it("logs again at warn when a slug goes missing after the new family was logged at info", () => {
+    const lines: string[] = [];
+    const service = buildService(buildScriptedPort([]), lines);
+
+    service.applyModels(buildModels([...ALL_SLUGS, HELIUM_LOW]));
+    service.applyModels(buildModels([...ALL_SLUGS.filter((slug) => slug !== CARBON_LOW), HELIUM_LOW]));
+
+    expect(lines.map((line) => JSON.parse(line) as unknown)).toStrictEqual([
+      {
+        time: CLOCK_ISO,
+        level: "info",
+        event: AgyModelListService.STALE_EVENT,
+        missingSlugCount: 0,
+        newFamilies: HELIUM_FAMILY,
+      },
+      {
+        time: CLOCK_ISO,
+        level: "warn",
+        event: AgyModelListService.STALE_EVENT,
+        missingSlugCount: 1,
+        missingSlugs: CARBON_LOW,
+        newFamilies: HELIUM_FAMILY,
       },
     ]);
   });

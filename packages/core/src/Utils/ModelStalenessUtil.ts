@@ -1,4 +1,5 @@
 import { ModelCatalogueUtil } from "@antigravity-connector/protocol";
+import type { LogLevel } from "@antigravity-connector/core/Protocols/LogProtocol.ts";
 
 export type ModelStalenessReport = {
   missingSlugs: string[];
@@ -20,6 +21,11 @@ export class ModelStalenessUtil {
 
   static isStale(report: ModelStalenessReport): boolean {
     return report.missingSlugs.length > 0 || report.newFamilies.length > 0;
+  }
+
+  static buildLogLevel(report: ModelStalenessReport): LogLevel {
+    // Why: a missing slug is a model the server offers that is gone (warn); a new family alone is news (info), per docs/log-standards.md.
+    return report.missingSlugs.length > 0 ? "warn" : "info";
   }
 
   static readFamilies(ids: readonly string[]): string[] {

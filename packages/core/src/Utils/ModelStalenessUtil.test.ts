@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ModelStalenessUtil } from "@antigravity-connector/core/Utils/ModelStalenessUtil.ts";
 
 const CARBON_LOW = "gemini-4-carbon-low";
+const HELIUM_FAMILY = "gemini-helium";
 
 const CATALOGUE_SLUGS = [
   "gemini-4-neon-low",
@@ -14,6 +15,20 @@ const CATALOGUE_SLUGS = [
   "gemini-4-carbon-medium",
   "gemini-4-carbon-high",
 ];
+
+describe("ModelStalenessUtil.buildLogLevel", () => {
+  it("is warn when a catalogue slug is missing from the live list", () => {
+    expect(ModelStalenessUtil.buildLogLevel({ missingSlugs: [CARBON_LOW], newFamilies: [] })).toBe("warn");
+  });
+
+  it("is info when the only drift is a new family", () => {
+    expect(ModelStalenessUtil.buildLogLevel({ missingSlugs: [], newFamilies: [HELIUM_FAMILY] })).toBe("info");
+  });
+
+  it("is warn when a missing slug and a new family come together", () => {
+    expect(ModelStalenessUtil.buildLogLevel({ missingSlugs: [CARBON_LOW], newFamilies: [HELIUM_FAMILY] })).toBe("warn");
+  });
+});
 
 describe("ModelStalenessUtil.buildReport", () => {
   it("reports nothing when every catalogue slug is live and no new family appears", () => {
@@ -31,7 +46,7 @@ describe("ModelStalenessUtil.buildReport", () => {
   it("reports a live family that the catalogue does not have, once, whatever its efforts", () => {
     const live = new Set([...CATALOGUE_SLUGS, "gemini-helium-low", "gemini-helium-high", "gemini-helium-xhigh"]);
 
-    expect(ModelStalenessUtil.buildReport(live).newFamilies).toStrictEqual(["gemini-helium"]);
+    expect(ModelStalenessUtil.buildReport(live).newFamilies).toStrictEqual([HELIUM_FAMILY]);
   });
 
   it("ignores ids that are not a Gemini model with an effort suffix", () => {

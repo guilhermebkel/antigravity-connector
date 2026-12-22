@@ -1,6 +1,6 @@
 import type { AgyModel, AgyModelListPort } from "@antigravity-connector/agy";
 import { ModelCatalogueUtil, RedactUtil } from "@antigravity-connector/protocol";
-import type { LogContext, LogFieldToValue, LogSink } from "@antigravity-connector/core/Protocols/LogProtocol.ts";
+import type { LogContext, LogFieldToValue, LogLevel, LogSink } from "@antigravity-connector/core/Protocols/LogProtocol.ts";
 import type { QueueService } from "@antigravity-connector/core/Services/QueueService.ts";
 import { LogUtil } from "@antigravity-connector/core/Utils/LogUtil.ts";
 import { ModelStalenessUtil, type ModelStalenessReport } from "@antigravity-connector/core/Utils/ModelStalenessUtil.ts";
@@ -65,7 +65,7 @@ export class AgyModelListService {
       this.applyModels(models);
     } catch (error: unknown) {
       // Why: a failed refresh keeps the last list, so one failed `agy models` cannot empty the list the server checks against.
-      this.writeWarning(AgyModelListService.REFRESH_FAILED_EVENT, { reason: this.buildReason(error) });
+      this.write("warn", AgyModelListService.REFRESH_FAILED_EVENT, { reason: this.buildReason(error) });
     }
   }
 
@@ -114,7 +114,8 @@ export class AgyModelListService {
     }
     this.staleKey = reportKey;
     if (ModelStalenessUtil.isStale(report)) {
-      this.writeWarning(AgyModelListService.STALE_EVENT, this.buildStaleFields(report));
+      const level = ModelStalenessUtil.buildLogLevel(report);
+      this.write(level, AgyModelListService.STALE_EVENT, this.buildStaleFields(report));
     }
   }
 
@@ -133,8 +134,8 @@ export class AgyModelListService {
     return RedactUtil.buildExcerpt(message, this.secrets);
   }
 
-  private writeWarning(event: string, metadata: LogFieldToValue): void {
+  private write(level: LogLevel, event: string, metadata: LogFieldToValue): void {
     const context: LogContext = { now: new Date(this.clock()), sink: this.logSink, secrets: this.secrets };
-    LogUtil.write({ level: "warn", event, metadata }, context);
+    LogUtil.write({ level, event, metadata }, context);
   }
 }

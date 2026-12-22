@@ -25,7 +25,7 @@ agy's changelog, which is in the binary, says that `--model` and `/model` accept
 - **Session check** runs `agy models`, not a model call. A login that agy reports as missing (`Please sign in to view available models`) is `login_required` with no URL, so `/health` says `login_required`, as it did before this ADR. The URL comes only from `GET /v1/auth`, through the login adapter. Any other failure is `unavailable`. A retired model therefore cannot stop every tool.
 - **A slug the live list lacks** is refused before agy runs, with `model_unavailable` (HTTP 503, `server_error` on `/v1`; a tool error on MCP). The message names the models that are available now. When agy refuses a slug with `is not recognized as a known model`, the server refreshes the list and gives the same error.
 - **`GET /v1/models`** lists the public ids that have at least one slug in the live list. Before the first list it lists every catalogue id. The MCP enums stay static.
-- **Staleness log.** When the live list and the catalogue differ, the server logs `model.catalogue.stale` once per change, with the number of missing slugs, the missing slugs and the new Gemini families. The server does not change the catalogue itself; that is a code change in `ModelCatalogueUtil`.
+- **Staleness log.** When the live list and the catalogue differ, the server logs `model.catalogue.stale` once per change, with the number of missing slugs, the missing slugs and the new Gemini families. The level is `warn` when a catalogue slug is missing from the live list, and `info` when the only drift is a new family (a new family is news, not a failure; [log standards](../log-standards.md)). The server does not change the catalogue itself; that is a code change in `ModelCatalogueUtil`.
 
 ## Consequences
 
