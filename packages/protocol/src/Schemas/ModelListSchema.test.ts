@@ -7,7 +7,7 @@ describe("ModelListSchema", () => {
       object: "list",
       data: [
         { id: "gemini-4-argon", object: "model", created: 1700000000, owned_by: "antigravity-connector" },
-        { id: "gemini-3.8-flash", object: "model", created: 1700000000, owned_by: "antigravity-connector" },
+        { id: "gemini-4-hydrogen", object: "model", created: 1700000000, owned_by: "antigravity-connector" },
       ],
     };
 

@@ -15,5 +15,5 @@ export const BrowseInputSchema: z.ZodType<BrowseInput> = z.strictObject({
     .refine((url) => BrowseUrlUtil.isAllowed(url), { message: "url must be a public http or https address." })
     .optional(),
   screenshot: z.boolean().optional(),
-  model: ModelIdSchema.optional().describe(ModelInfoUtil.buildFieldDescription("The model that drives the page. Flash is the default for simple reads.")),
+  model: ModelIdSchema.optional().describe(ModelInfoUtil.buildFieldDescription("The model that drives the page. Hydrogen is the default and fits most reads.")),
 });

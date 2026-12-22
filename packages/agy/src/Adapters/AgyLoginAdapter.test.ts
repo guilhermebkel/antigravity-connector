@@ -16,7 +16,7 @@ const buildAdapter = (): AgyLoginAdapter => new AgyLoginAdapter({
   binaryPath: FAKE_LOGIN,
   tempRoot: home,
   parentEnv: { HOME: home, PATH: env.PATH ?? "", LANG: "C.UTF-8" },
-  modelSlug: "gemini-3.8-flash-low",
+  modelSlug: "gemini-hydrogen-low",
 });
 
 beforeEach(() => {

@@ -1,31 +1,29 @@
 import type { ModelId, ReasoningEffort } from "@antigravity-connector/protocol/Protocols/ModelIdProtocol.ts";
 
 export class ModelCatalogueUtil {
+  // Why: agy takes the slug of the account's live model list, which is the display name in kebab case with the
+  // effort last ("Gemini Neon (Low)" is "gemini-neon-low"). Google renames and retires models without a new agy
+  // version, so a pinned agy does not freeze this list; see docs/adr/0021-model-catalogue-follows-the-live-list.md.
   static readonly MODEL_ID_TO_EFFORT_TO_SLUG: Readonly<Record<ModelId, Readonly<Record<ReasoningEffort, string>>>> = {
     "gemini-4-neon": {
-      low: "gemini-4-neon-low",
-      medium: "gemini-4-neon-medium",
-      high: "gemini-4-neon-high",
+      low: "gemini-neon-low",
+      medium: "gemini-neon-medium",
+      high: "gemini-neon-high",
     },
     "gemini-4-hydrogen": {
-      low: "gemini-4-hydrogen-low",
-      medium: "gemini-4-hydrogen-medium",
-      high: "gemini-4-hydrogen-high",
+      low: "gemini-hydrogen-low",
+      medium: "gemini-hydrogen-medium",
+      high: "gemini-hydrogen-high",
     },
     "gemini-4-carbon": {
-      low: "gemini-4-carbon-low",
-      medium: "gemini-4-carbon-medium",
-      high: "gemini-4-carbon-high",
+      low: "gemini-carbon-low",
+      medium: "gemini-carbon-medium",
+      high: "gemini-carbon-high",
     },
     "gemini-4-argon": {
-      low: "gemini-4-argon-low",
-      medium: "gemini-4-argon-medium",
-      high: "gemini-4-argon-high",
-    },
-    "gemini-3.8-flash": {
-      low: "gemini-3.8-flash-low",
-      medium: "gemini-3.8-flash-medium",
-      high: "gemini-3.8-flash-high",
+      low: "gemini-argon-low",
+      medium: "gemini-argon-medium",
+      high: "gemini-argon-high",
     },
   };
 

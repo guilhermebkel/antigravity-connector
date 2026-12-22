@@ -6,7 +6,7 @@ import { AgyCliAdapter } from "@antigravity-connector/agy/Adapters/AgyCliAdapter
 import { AgySessionCheckAdapter } from "@antigravity-connector/agy/Adapters/AgySessionCheckAdapter.ts";
 
 const FAKE_BINARY = resolve(import.meta.dirname, "../Testing/FakeAgy.mjs");
-const MODEL_SLUG = "gemini-3.8-flash-low";
+const MODEL_SLUG = "gemini-hydrogen-low";
 const CHECK_TIMEOUT_MS = 300;
 const LONG_TIMEOUT_MS = 20000;
 

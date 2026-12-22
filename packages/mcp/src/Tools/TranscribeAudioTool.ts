@@ -6,7 +6,7 @@ import { ToolJobOutputSchema } from "@antigravity-connector/mcp/Schemas/ToolJobS
 import { ToolJobUtil } from "@antigravity-connector/mcp/Utils/ToolJobUtil.ts";
 
 export class TranscribeAudioTool implements McpToolPort<TranscribeAudioInput, ToolJobOutput> {
-  static readonly DEFAULT_MODEL = "gemini-3.8-flash";
+  static readonly DEFAULT_MODEL = "gemini-4-hydrogen";
 
   static readonly FORMAT_TO_INSTRUCTION: Readonly<Record<"plain" | "timestamped", string>> = {
     plain: "",

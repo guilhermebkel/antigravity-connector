@@ -18,7 +18,7 @@ export class ImageGenerationService {
 
   static readonly SOURCE = "/v1/images/generations";
 
-  static readonly DEFAULT_MODEL = "gemini-3.8-flash";
+  static readonly DEFAULT_MODEL = "gemini-4-hydrogen";
 
   static readonly ONLY_SUPPORTED_RESPONSE_FORMAT = "b64_json";
 

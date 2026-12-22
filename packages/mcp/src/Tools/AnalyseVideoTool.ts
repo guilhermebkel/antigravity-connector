@@ -6,7 +6,7 @@ import { ToolJobOutputSchema } from "@antigravity-connector/mcp/Schemas/ToolJobS
 import { ToolJobUtil } from "@antigravity-connector/mcp/Utils/ToolJobUtil.ts";
 
 export class AnalyseVideoTool implements McpToolPort<AnalyseVideoInput, ToolJobOutput> {
-  static readonly DEFAULT_MODEL = "gemini-3.8-flash";
+  static readonly DEFAULT_MODEL = "gemini-4-hydrogen";
 
   readonly name = "analyse_video";
 

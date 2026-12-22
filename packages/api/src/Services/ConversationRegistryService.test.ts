@@ -3,7 +3,7 @@ import type { AgyStreamOutputEvent } from "@antigravity-connector/core";
 import { ConversationRegistryService } from "@antigravity-connector/api/Services/ConversationRegistryService.ts";
 
 const DAY_MS = 86400000;
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-4-hydrogen";
 
 type Clock = { now: number };
 

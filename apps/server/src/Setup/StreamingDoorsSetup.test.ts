@@ -73,7 +73,7 @@ describe("streaming, cancellation and images through the server", () => {
       includeUsage: true,
     });
     const result = streamText({
-      model: provider("gemini-3.8-flash"),
+      model: provider("gemini-4-hydrogen"),
       prompt: "[[fake-agy:stream-answer]] Say hello in one word.",
     });
     expect(await result.text).toBe(expected.response);
@@ -86,7 +86,7 @@ describe("streaming, cancellation and images through the server", () => {
     const response = await fetch(`${started.address}${CHAT_URL_PATH}`, {
       method: "POST",
       headers: { "content-type": JSON_CONTENT_TYPE, "authorization": AUTHORIZATION },
-      body: JSON.stringify({ model: "gemini-3.8-flash", stream: true, messages: [{ role: "user", content: SLOW_PROMPT }] }),
+      body: JSON.stringify({ model: "gemini-4-hydrogen", stream: true, messages: [{ role: "user", content: SLOW_PROMPT }] }),
       signal: controller.signal,
     });
     await response.body?.getReader().read();

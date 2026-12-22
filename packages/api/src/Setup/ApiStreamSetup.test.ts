@@ -28,7 +28,7 @@ type SseChunk = {
 };
 
 const buildBody = (overrides: Record<string, unknown> = {}): string => JSON.stringify({
-  model: "gemini-3.8-flash",
+  model: "gemini-4-hydrogen",
   stream: true,
   messages: [{ role: "user", content: "Say hello in one word." }],
   ...overrides,

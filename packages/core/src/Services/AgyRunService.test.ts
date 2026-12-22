@@ -115,7 +115,7 @@ const buildHarness = (
 
 const buildChatInput = (content: string): RunInput => ({
   door: "api",
-  model: "gemini-3.8-flash",
+  model: "gemini-4-hydrogen",
   messages: [{ role: "user", content }],
 });
 
@@ -127,7 +127,7 @@ describe("AgyRunService.run", () => {
 
     expect(request?.profile.isPlanMode).toBe(true);
     expect(request?.prompt.startsWith("/")).toBe(false);
-    expect(request?.modelSlug).toBe("gemini-3.8-flash-low");
+    expect(request?.modelSlug).toBe("gemini-hydrogen-low");
   });
 
   it("never runs two calls at the same time", async () => {
@@ -167,7 +167,7 @@ describe("AgyRunService.run", () => {
 
     expect(callLines).toHaveLength(1);
     expect(callLines[0]).toContain("\"kind\":\"chat\"");
-    expect(callLines[0]).toContain("\"model\":\"gemini-3.8-flash\"");
+    expect(callLines[0]).toContain("\"model\":\"gemini-4-hydrogen\"");
     expect(callLines[0]).toContain("\"totalTokens\":18");
     expect(harness.lines.join("\n")).not.toContain(PRIVATE_MARKER);
   });
@@ -223,8 +223,8 @@ describe("AgyRunService default effort per tool", () => {
     await harness.service.run("search", buildChatInput("quick answer"));
     const [research, search] = harness.runner.requests;
 
-    expect(research?.modelSlug).toBe("gemini-3.8-flash-medium");
-    expect(search?.modelSlug).toBe("gemini-3.8-flash-low");
+    expect(research?.modelSlug).toBe("gemini-hydrogen-medium");
+    expect(search?.modelSlug).toBe("gemini-hydrogen-low");
   });
 });
 
@@ -237,7 +237,7 @@ describe("AgyRunService.stream", () => {
     }
 
     expect(events).toStrictEqual([
-      { kind: "text", delta: "echo gemini-3.8-flash-low" },
+      { kind: "text", delta: "echo gemini-hydrogen-low" },
       { kind: "finished", envelope: buildSuccessResult("done").envelope },
     ]);
   });

@@ -3,7 +3,7 @@ import type { McpToolRun } from "@antigravity-connector/mcp/Protocols/McpToolPro
 import type { ToolRunOutput } from "@antigravity-connector/mcp/Protocols/ToolJobProtocol.ts";
 import { ToolJobService } from "@antigravity-connector/mcp/Services/ToolJobService.ts";
 
-const RESULT: McpToolRun<ToolRunOutput> = { output: { model: "gemini-3.8-flash", durationMs: 10, totalTokens: 5 }, extraContent: [] };
+const RESULT: McpToolRun<ToolRunOutput> = { output: { model: "gemini-4-hydrogen", durationMs: 10, totalTokens: 5 }, extraContent: [] };
 
 const buildClock = () => {
   const clock = { now: 0 };

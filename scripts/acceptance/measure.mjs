@@ -4,7 +4,7 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { env } from "node:process";
 
 const PROMPT = "Reply with the word ok.";
-const MODELS = ["gemini-4-argon", "gemini-3.8-flash"];
+const MODELS = ["gemini-4-argon", "gemini-4-hydrogen"];
 const RUNS_PER_MODEL = 2;
 const MS_PER_SECOND = 1000;
 

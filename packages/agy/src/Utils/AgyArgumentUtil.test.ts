@@ -8,7 +8,7 @@ const CHAT_PROFILE = { isPlanMode: true, shouldSkipPermissions: false, timeoutMs
 
 describe("AgyArgumentUtil.build", () => {
   it("builds a plan-mode chat run as one argument array", () => {
-    const args = AgyArgumentUtil.build({ prompt: "User: hi", modelSlug: "gemini-3.8-flash-low", profile: CHAT_PROFILE });
+    const args = AgyArgumentUtil.build({ prompt: "User: hi", modelSlug: "gemini-hydrogen-low", profile: CHAT_PROFILE });
 
     expect(args).toStrictEqual([
       "-p",
@@ -16,7 +16,7 @@ describe("AgyArgumentUtil.build", () => {
       OUTPUT_FORMAT_FLAG,
       JSON_FORMAT,
       "--model",
-      "gemini-3.8-flash-low",
+      "gemini-hydrogen-low",
       "--mode",
       "plan",
     ]);
@@ -25,7 +25,7 @@ describe("AgyArgumentUtil.build", () => {
   it("adds the permission flag, the conversation and the schema when the profile asks for them", () => {
     const args = AgyArgumentUtil.build({
       prompt: "User: draw",
-      modelSlug: "gemini-4-argon-high",
+      modelSlug: "gemini-argon-high",
       profile: { ...CHAT_PROFILE, isPlanMode: false, shouldSkipPermissions: true },
       conversationId: "00000000-0000-4000-8000-000000000000",
     }, JSON_FORMAT, "schema.json");
@@ -36,7 +36,7 @@ describe("AgyArgumentUtil.build", () => {
       OUTPUT_FORMAT_FLAG,
       JSON_FORMAT,
       "--model",
-      "gemini-4-argon-high",
+      "gemini-argon-high",
       "--dangerously-skip-permissions",
       "--conversation",
       "00000000-0000-4000-8000-000000000000",
@@ -50,7 +50,7 @@ describe("AgyArgumentUtil.buildPromptOnStdin", () => {
   it("builds a stream-json run that reads its prompt from stdin, so the prompt is not in the arguments", () => {
     const args = AgyArgumentUtil.buildPromptOnStdin({
       prompt: "User: private-marker-5521",
-      modelSlug: "gemini-3.8-flash",
+      modelSlug: "gemini-4-hydrogen",
       profile: { ...CHAT_PROFILE, isPlanMode: false },
       conversationId: "conversation-9",
     });
@@ -62,7 +62,7 @@ describe("AgyArgumentUtil.buildPromptOnStdin", () => {
       OUTPUT_FORMAT_FLAG,
       STREAM_FORMAT,
       "--model",
-      "gemini-3.8-flash",
+      "gemini-4-hydrogen",
       "--conversation",
       "conversation-9",
     ]);

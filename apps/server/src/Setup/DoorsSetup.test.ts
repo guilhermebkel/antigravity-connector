@@ -12,7 +12,7 @@ import { ServerSetup, type RunningServer } from "@antigravity-connector/server/S
 const API_KEY = "test-api-key-0123456789abcdef";
 const JSON_HEADERS = { "content-type": "application/json" };
 const SAY_HELLO = "Say hello in one word.";
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-4-hydrogen";
 const SAY_HELLO_BODY = { model: MODEL, messages: [{ role: "user", content: SAY_HELLO }] };
 type ChatBody = {
   choices: { message: { content: string } }[];

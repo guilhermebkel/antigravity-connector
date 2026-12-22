@@ -15,7 +15,7 @@ const buildService = (respond?: () => Promise<StubRunResult>) => {
 };
 
 const buildRequest = (overrides: Partial<ChatCompletionRequest> = {}): ChatCompletionRequest => ({
-  model: "gemini-3.8-flash",
+  model: "gemini-4-hydrogen",
   messages: [{ role: "user", content: "first" }],
   ...overrides,
 });

@@ -31,7 +31,7 @@ The words this project uses, one meaning each. Use them in issue titles, test na
 | **Login link** | The Google URL that `GET /v1/auth` (or `check_auth`) returns when agy is not logged in. It is bound to one login attempt and lasts 60 seconds. |
 | **Authorization code** | The code the Google login page shows after sign-in. The client sends it once to `POST /v1/auth` (or `set_auth`); the server forwards it to agy and never stores or logs it. |
 | **API key** | The bearer secret (`API_KEY`) that every route except `/health` and the upload links requires. |
-| **Public model id** | The model name a client sends, such as `gemini-4-argon` or `gemini-3.8-flash`. Each maps to one `agy` slug per reasoning effort; an unknown id or effort has no slug and is refused. |
-| **Reasoning effort** | The `low`, `medium` or `high` level a client asks for. It selects the `agy` slug of the public model id. |
+| **Public model id** | The model name a client sends, such as `gemini-4-argon` or `gemini-4-hydrogen`. Each maps to one `agy` slug per reasoning effort; an unknown id or effort has no slug and is refused. |
+| **Reasoning effort** | The `low`, `medium` or `high` level a client asks for. It selects the `agy` slug of the public model id, which is the display name in kebab case with the effort last, such as `gemini-neon-low` ([ADR 0021](docs/adr/0021-model-catalogue-follows-the-live-list.md)). |
 | **Landing page** | The static folder `site/`: one HTML page, its sitemap, `robots.txt`, `llms.txt` and fonts, published to GitHub Pages by a release. It is not part of the server or the image ([ADR 0011](docs/adr/0011-landing-page-and-logo-in-the-repository.md)). |
 | **Budget** | A ceiling that CI checks on the landing page: a gzip size in `scripts/check-budgets.mjs`, or a Lighthouse score or timing in `scripts/perf.mjs` ([ADR 0020](docs/adr/0020-perf-and-seo-checks-for-the-landing-page.md)). |

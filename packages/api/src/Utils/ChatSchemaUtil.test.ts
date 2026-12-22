@@ -4,7 +4,7 @@ import { ApiRequestError } from "@antigravity-connector/api/Errors/ApiRequestErr
 import { ChatSchemaUtil } from "@antigravity-connector/api/Utils/ChatSchemaUtil.ts";
 
 const buildRequest = (responseFormat: ChatCompletionRequest["response_format"]): ChatCompletionRequest => ({
-  model: "gemini-3.8-flash",
+  model: "gemini-4-hydrogen",
   messages: [{ role: "user", content: "hi" }],
   response_format: responseFormat,
 });

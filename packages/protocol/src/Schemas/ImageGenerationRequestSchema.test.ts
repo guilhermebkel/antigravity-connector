@@ -3,7 +3,7 @@ import { ImageGenerationRequestSchema } from "@antigravity-connector/protocol/Sc
 
 describe("ImageGenerationRequestSchema", () => {
   it("parses a prompt with the optional fields", () => {
-    const body = { prompt: "a red circle", model: "gemini-3.8-flash", n: 1, size: "256x256", response_format: "b64_json" };
+    const body = { prompt: "a red circle", model: "gemini-4-hydrogen", n: 1, size: "256x256", response_format: "b64_json" };
 
     const result = ImageGenerationRequestSchema.safeParse(body);
 

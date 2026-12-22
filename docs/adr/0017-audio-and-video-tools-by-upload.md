@@ -2,6 +2,8 @@
 
 Status: accepted (2026-11-27). Extends [0015](0015-upload-link-for-reference-images.md): the upload link also takes audio and video, and two MCP tools read them. The agy version in the image moves from 1.5.9 to 1.5.18.
 
+Note (2026-12-22): the model names and the `gemini-3.8-flash` ids here are superseded by [0021](0021-model-catalogue-follows-the-live-list.md), which follows the live model list.
+
 ## Context
 
 agy 1.5.18 lists the Gemini 4 models (`gemini-4-neon`, `-hydrogen`, `-carbon`, `-argon`) for the owner's login, and it reads an audio or video file from its working directory, with the picture and the sound. A real call on 1.5.18 described a 4 second MP4 (colors, a counter, a tone) and transcribed a spoken WAV. An audio or video file is far larger than a picture, so it cannot travel as base64 inside a tool call.

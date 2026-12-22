@@ -8,5 +8,5 @@ const QUESTION_MAX_LENGTH = 2000;
 export const AnalyseVideoInputSchema: z.ZodType<AnalyseVideoInput> = z.strictObject({
   file: buildUploadFileSchema("video"),
   question: z.string().trim().min(1).max(QUESTION_MAX_LENGTH),
-  model: ModelIdSchema.optional().describe(ModelInfoUtil.buildFieldDescription("The model that watches the video, with its sound. Pick Hydrogen or Neon when the sound matters; Flash can miss it.")),
+  model: ModelIdSchema.optional().describe(ModelInfoUtil.buildFieldDescription("The model that watches the video, with its sound. Hydrogen is the default; Neon is also good when the sound matters.")),
 });

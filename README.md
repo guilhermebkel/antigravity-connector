@@ -150,7 +150,7 @@ The file name and the exact key names differ between clients, so check the MCP p
 | --- | --- |
 | Base URL | `https://connector.your-domain.com/v1` |
 | API key | your `API_KEY` |
-| Model | `gemini-3.8-flash` (list them with `GET /v1/models`) |
+| Model | `gemini-4-hydrogen` (list them with `GET /v1/models`) |
 
 ### Ask
 
@@ -208,7 +208,7 @@ With `curl`:
 ```bash
 curl https://connector.your-domain.com/v1/chat/completions \
   -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
-  -d '{"model":"gemini-3.8-flash","reasoning_effort":"low","messages":[{"role":"user","content":"Say hello in one word."}]}'
+  -d '{"model":"gemini-4-hydrogen","reasoning_effort":"low","messages":[{"role":"user","content":"Say hello in one word."}]}'
 ```
 
 With the Vercel AI SDK (`@ai-sdk/openai-compatible`):
@@ -222,7 +222,7 @@ const provider = createOpenAICompatible({
   baseURL: "https://connector.your-domain.com/v1",
   apiKey: process.env.API_KEY,
 });
-const { text } = await generateText({ model: provider("gemini-3.8-flash"), prompt: "Say hello in one word." });
+const { text } = await generateText({ model: provider("gemini-4-hydrogen"), prompt: "Say hello in one word." });
 ```
 
 More endpoints and options:

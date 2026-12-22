@@ -9,7 +9,7 @@ import { BrowseUrlUtil } from "@antigravity-connector/mcp/Utils/BrowseUrlUtil.ts
 import { ToolJobUtil } from "@antigravity-connector/mcp/Utils/ToolJobUtil.ts";
 
 export class BrowseTool implements McpToolPort<BrowseInput, ToolJobOutput> {
-  static readonly DEFAULT_MODEL = "gemini-3.8-flash";
+  static readonly DEFAULT_MODEL = "gemini-4-hydrogen";
 
   static readonly SCREENSHOT_FILE_NAME = "screenshot.png";
 

@@ -69,6 +69,8 @@ Conclusion: no profile here needed `--dangerously-skip-permissions` to run unatt
 
 ## S6. Reasoning effort
 
+Historical: the slugs in this section are from agy 1.5.9. For the current names see [ADR 0021](adr/0021-model-catalogue-follows-the-live-list.md).
+
 Measured:
 
 - `--effort low` and `--effort high` are accepted; both `SUCCESS`.

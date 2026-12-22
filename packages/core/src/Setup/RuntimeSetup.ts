@@ -26,7 +26,7 @@ export type RuntimeSetupOptions = {
 export class RuntimeSetup {
   static readonly SESSION_RECHECK_INTERVAL_MS = 30000;
 
-  static readonly SESSION_CHECK_MODEL_ID = "gemini-3.8-flash";
+  static readonly SESSION_CHECK_MODEL_ID = "gemini-4-hydrogen";
 
   static readonly SESSION_CHECK_EFFORT = "low";
 

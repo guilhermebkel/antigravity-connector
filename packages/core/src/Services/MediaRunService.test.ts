@@ -6,7 +6,7 @@ import { MediaRunService } from "@antigravity-connector/core/Services/MediaRunSe
 import { StubRuntimeUtil } from "@antigravity-connector/core/Testing/StubRuntimeUtil.ts";
 import { UploadReferenceUtil } from "@antigravity-connector/core/Utils/UploadReferenceUtil.ts";
 
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-4-hydrogen";
 const PRIVATE_PROMPT = "private-marker-7731 what is said?";
 const MP4_BYTES = new Uint8Array(Buffer.from("0000001866747970697361300000000000", "hex"));
 const MP3_BYTES = new Uint8Array(Buffer.from("494433040000", "hex"));
