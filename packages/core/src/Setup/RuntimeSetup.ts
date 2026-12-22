@@ -13,8 +13,6 @@ import { AgyLoginService } from "@antigravity-connector/core/Services/AgyLoginSe
 import { ImageQuotaService } from "@antigravity-connector/core/Services/ImageQuotaService.ts";
 import { ImageRunService } from "@antigravity-connector/core/Services/ImageRunService.ts";
 import { CallLogService } from "@antigravity-connector/core/Services/CallLogService.ts";
-import { ModelNotFoundError } from "@antigravity-connector/core/Errors/ModelNotFoundError.ts";
-import { ModelCatalogueUtil } from "@antigravity-connector/protocol";
 
 export type RuntimeSetupOptions = {
   env: Env;
@@ -25,10 +23,6 @@ export type RuntimeSetupOptions = {
 
 export class RuntimeSetup {
   static readonly SESSION_RECHECK_INTERVAL_MS = 30000;
-
-  static readonly SESSION_CHECK_MODEL_ID = "gemini-4-hydrogen";
-
-  static readonly SESSION_CHECK_EFFORT = "low";
 
   static build(options: RuntimeSetupOptions): CoreRuntime {
     const { env } = options;
@@ -50,7 +44,6 @@ export class RuntimeSetup {
       binaryPath: env.AGY_BIN,
       tempRoot: tmpdir(),
       parentEnv: options.parentEnv,
-      modelSlug: RuntimeSetup.buildCheckModelSlug(),
     });
     const loginService = new AgyLoginService({
       queue,
@@ -79,7 +72,6 @@ export class RuntimeSetup {
       clock: options.clock,
       port: new AgyUsageAdapter({
         runner: adapter,
-        modelSlug: RuntimeSetup.buildCheckModelSlug(),
         timeoutMs: env.AGY_TIMEOUT_MS,
       }),
     });
@@ -102,19 +94,7 @@ export class RuntimeSetup {
   }
 
   static buildCheckAdapter(adapter: AgyCliAdapter, env: Env): AgySessionCheckAdapter {
-    const modelSlug = RuntimeSetup.buildCheckModelSlug();
-    return new AgySessionCheckAdapter({ modelSlug, runner: adapter, timeoutMs: env.AGY_TIMEOUT_MS });
-  }
-
-  static buildCheckModelSlug(): string {
-    const modelSlug = ModelCatalogueUtil.resolveSlug(
-      RuntimeSetup.SESSION_CHECK_MODEL_ID,
-      RuntimeSetup.SESSION_CHECK_EFFORT,
-    );
-    if (modelSlug === undefined) {
-      throw new ModelNotFoundError(RuntimeSetup.SESSION_CHECK_MODEL_ID);
-    }
-    return modelSlug;
+    return new AgySessionCheckAdapter({ modelList: adapter, timeoutMs: env.AGY_TIMEOUT_MS });
   }
 
   static seedLimits(callLog: CallLogService, limits: DailyLimitService, now: Date): void {

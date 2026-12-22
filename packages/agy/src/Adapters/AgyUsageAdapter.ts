@@ -4,7 +4,6 @@ import { AgyUsageParseUtil } from "@antigravity-connector/agy/Utils/AgyUsagePars
 
 export type AgyUsageAdapterOptions = {
   runner: AgyRunnerPort;
-  modelSlug: string;
   timeoutMs: number;
 };
 
@@ -14,20 +13,16 @@ export class AgyUsageAdapter implements AgyUsagePort {
 
   private readonly runner: AgyRunnerPort;
 
-  private readonly modelSlug: string;
-
   private readonly timeoutMs: number;
 
   constructor(options: AgyUsageAdapterOptions) {
     this.runner = options.runner;
-    this.modelSlug = options.modelSlug;
     this.timeoutMs = options.timeoutMs;
   }
 
   async read(): Promise<AgyUsageReport> {
     const result = await this.runner.run({
       prompt: AgyUsageAdapter.USAGE_COMMAND,
-      modelSlug: this.modelSlug,
       profile: {
         isPlanMode: true,
         shouldSkipPermissions: false,

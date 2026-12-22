@@ -20,7 +20,6 @@ export type AgyLoginAdapterOptions = {
   binaryPath: string;
   tempRoot: string;
   parentEnv: AgyEnvNameToValue;
-  modelSlug: string;
 };
 
 type LoginAttempt = {
@@ -58,15 +57,12 @@ export class AgyLoginAdapter implements AgyLoginPort {
 
   private readonly parentEnv: AgyEnvNameToValue;
 
-  private readonly modelSlug: string;
-
   private attempt: LoginAttempt | undefined = undefined;
 
   constructor(options: AgyLoginAdapterOptions) {
     this.binaryPath = options.binaryPath;
     this.tempRoot = options.tempRoot;
     this.parentEnv = options.parentEnv;
-    this.modelSlug = options.modelSlug;
   }
 
   async start(): Promise<AgyLoginBeginResult> {
@@ -126,7 +122,6 @@ export class AgyLoginAdapter implements AgyLoginPort {
   private buildRequest(): AgyRunRequest {
     return {
       prompt: AgyLoginAdapter.PROMPT,
-      modelSlug: this.modelSlug,
       profile: { isPlanMode: true, shouldSkipPermissions: false, timeoutMs: 0, expectedOutputFileNames: [] },
     };
   }

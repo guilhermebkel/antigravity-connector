@@ -12,7 +12,7 @@ import { StubLoginPort } from "@antigravity-connector/core/Testing/StubLoginPort
 
 export type StubRunRequest = {
   prompt: string;
-  modelSlug: string;
+  modelSlug?: string;
   conversationId?: string;
   jsonSchema?: string;
   attachmentNames?: readonly string[];

@@ -22,6 +22,12 @@ describe("AgyArgumentUtil.build", () => {
     ]);
   });
 
+  it("leaves out --model when the request has no model, so agy uses the saved default", () => {
+    const args = AgyArgumentUtil.build({ prompt: "ping", profile: CHAT_PROFILE });
+
+    expect(args).toStrictEqual(["-p", "ping", OUTPUT_FORMAT_FLAG, JSON_FORMAT, "--mode", "plan"]);
+  });
+
   it("adds the permission flag, the conversation and the schema when the profile asks for them", () => {
     const args = AgyArgumentUtil.build({
       prompt: "User: draw",
