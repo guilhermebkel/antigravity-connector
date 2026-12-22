@@ -1,5 +1,6 @@
 import type { AgySessionCheckPort } from "@antigravity-connector/agy";
 import { AgySessionRequiredError } from "@antigravity-connector/agy";
+import type { AgyModel } from "@antigravity-connector/agy";
 import type { LogContext, LogEntry, LogSink } from "@antigravity-connector/core/Protocols/LogProtocol.ts";
 import type { AgySessionKind, AgySessionStatus } from "@antigravity-connector/core/Protocols/AgySessionStatusProtocol.ts";
 import { AgyUnavailableError } from "@antigravity-connector/core/Errors/AgyUnavailableError.ts";
@@ -11,6 +12,7 @@ export type AgySessionOptions = {
   minRecheckIntervalMs: number;
   logSink: LogSink;
   secrets: readonly string[];
+  onModels?: (models: readonly AgyModel[]) => void;
 };
 
 export class AgySessionService {
@@ -56,6 +58,8 @@ export class AgySessionService {
 
   private readonly secrets: readonly string[];
 
+  private readonly onModels: ((models: readonly AgyModel[]) => void) | undefined;
+
   private status: AgySessionStatus = { kind: "unchecked" };
 
   private lastCheckAtMs: number | undefined = undefined;
@@ -66,6 +70,7 @@ export class AgySessionService {
     this.minRecheckIntervalMs = options.minRecheckIntervalMs;
     this.logSink = options.logSink;
     this.secrets = options.secrets;
+    this.onModels = options.onModels;
   }
 
   getStatus(): AgySessionStatus {
@@ -75,6 +80,9 @@ export class AgySessionService {
   async check(): Promise<AgySessionStatus> {
     const result = await this.checkPort.check();
     this.lastCheckAtMs = this.clock();
+    if (result.models !== undefined) {
+      this.onModels?.(result.models);
+    }
     this.applyStatus(result);
     return this.status;
   }

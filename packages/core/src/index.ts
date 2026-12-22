@@ -70,6 +70,10 @@ export type { MediaRunInput, MediaRunOutcome } from "@antigravity-connector/core
 export { MediaInputUtil } from "@antigravity-connector/core/Utils/MediaInputUtil.ts";
 export type { MediaKind } from "@antigravity-connector/core/Protocols/MediaProtocol.ts";
 export type { UploadedMedia } from "@antigravity-connector/core/Protocols/MediaUploadProtocol.ts";
+export { AgyModelListService } from "@antigravity-connector/core/Services/AgyModelListService.ts";
+export type { AgyModelListSnapshot, AgyModelListServiceOptions } from "@antigravity-connector/core/Services/AgyModelListService.ts";
+export { ModelUnavailableError } from "@antigravity-connector/core/Errors/ModelUnavailableError.ts";
+export { ModelStalenessUtil } from "@antigravity-connector/core/Utils/ModelStalenessUtil.ts";
 export { AgyUsageService } from "@antigravity-connector/core/Services/AgyUsageService.ts";
 export type { AgyUsageSnapshot } from "@antigravity-connector/core/Services/AgyUsageService.ts";
 export type { AgyUsageBucket, AgyUsageReport, AgyUsageWindow } from "@antigravity-connector/agy";

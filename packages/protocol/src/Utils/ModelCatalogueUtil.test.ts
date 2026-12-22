@@ -34,6 +34,25 @@ describe("ModelCatalogueUtil.resolveSlug", () => {
   });
 });
 
+describe("ModelCatalogueUtil.listSlugsOf and listAllSlugs", () => {
+  it("lists the three efforts of a model id", () => {
+    expect(ModelCatalogueUtil.listSlugsOf("gemini-4-carbon")).toStrictEqual([
+      "gemini-4-carbon-low",
+      "gemini-4-carbon-medium",
+      "gemini-4-carbon-high",
+    ]);
+  });
+
+  it("lists nothing for an unknown model id", () => {
+    expect(ModelCatalogueUtil.listSlugsOf("toString")).toStrictEqual([]);
+  });
+
+  it("lists every slug of the catalogue", () => {
+    expect(ModelCatalogueUtil.listAllSlugs()).toHaveLength(9);
+    expect(ModelCatalogueUtil.listAllSlugs()).toContain("gemini-4-neon-medium");
+  });
+});
+
 describe("ModelCatalogueUtil catalogue", () => {
   const effortToSlugs = Object.values(ModelCatalogueUtil.MODEL_ID_TO_EFFORT_TO_SLUG);
   const slugs = effortToSlugs.flatMap((effortToSlug) => Object.values(effortToSlug));

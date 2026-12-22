@@ -25,6 +25,17 @@ export class ModelCatalogueUtil {
     return Object.keys(ModelCatalogueUtil.MODEL_ID_TO_EFFORT_TO_SLUG);
   }
 
+  static listSlugsOf(modelId: string): string[] {
+    if (!Object.hasOwn(ModelCatalogueUtil.MODEL_ID_TO_EFFORT_TO_SLUG, modelId)) {
+      return [];
+    }
+    return Object.values(ModelCatalogueUtil.MODEL_ID_TO_EFFORT_TO_SLUG[modelId as ModelId]);
+  }
+
+  static listAllSlugs(): string[] {
+    return ModelCatalogueUtil.listModelIds().flatMap((modelId) => ModelCatalogueUtil.listSlugsOf(modelId));
+  }
+
   static resolveSlug(modelId: string, effort: string): string | undefined {
     if (!Object.hasOwn(ModelCatalogueUtil.MODEL_ID_TO_EFFORT_TO_SLUG, modelId)) {
       return undefined;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgySessionCheckPort, AgySessionCheckResult } from "@antigravity-connector/agy";
+import type { AgyModel, AgySessionCheckPort, AgySessionCheckResult } from "@antigravity-connector/agy";
 import { AgySessionRequiredError } from "@antigravity-connector/agy";
 import { AgySessionService } from "@antigravity-connector/core/Services/AgySessionService.ts";
 import { AgyUnavailableError } from "@antigravity-connector/core/Errors/AgyUnavailableError.ts";
@@ -114,5 +114,46 @@ describe("AgySessionService.assertNotKnownDown", () => {
     expect(() => {
       service.assertNotKnownDown();
     }).toThrow(AgySessionRequiredError);
+  });
+});
+
+describe("AgySessionService.check with the live model list", () => {
+  it("hands the models of a connected check to onModels", async () => {
+    const models = [{ id: "gemini-4-neon-low", label: "Gemini Neon (Low)" }];
+    const received: AgyModel[][] = [];
+    const check = buildScriptedCheck({ kind: "connected", models });
+    const service = new AgySessionService({
+      checkPort: check.port,
+      clock: () => 0,
+      minRecheckIntervalMs: RECHECK_MS,
+      logSink: () => undefined,
+      secrets: [],
+      onModels: (list) => {
+        received.push([...list]);
+      },
+    });
+
+    await service.check();
+
+    expect(received).toStrictEqual([models]);
+  });
+
+  it("does not call onModels when the check found no list", async () => {
+    const received: AgyModel[][] = [];
+    const check = buildScriptedCheck({ kind: "unavailable", reason: "agy did not answer" });
+    const service = new AgySessionService({
+      checkPort: check.port,
+      clock: () => 0,
+      minRecheckIntervalMs: RECHECK_MS,
+      logSink: () => undefined,
+      secrets: [],
+      onModels: (list) => {
+        received.push([...list]);
+      },
+    });
+
+    await service.check();
+
+    expect(received).toStrictEqual([]);
   });
 });

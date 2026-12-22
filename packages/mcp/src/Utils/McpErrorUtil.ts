@@ -15,10 +15,12 @@ export class McpErrorUtil {
     image_invalid: "The call did not return an image: agy wrote a file that could not be used. What to do: retry.",
   };
 
-  static readonly CODES_WITH_OWN_MESSAGE: ReadonlySet<OpenAiErrorCode> = new Set<OpenAiErrorCode>([
-    "daily_limit_reached",
-    "model_not_found",
-  ]);
+  // Why: these errors carry their own message, which names the limit or the models the caller can pick from, so it is quoted.
+  static readonly CODE_TO_ADVICE_FOR_OWN_MESSAGE: Readonly<Partial<Record<OpenAiErrorCode, string>>> = {
+    daily_limit_reached: "What to do: use the answer you already have, or wait for the reset.",
+    model_not_found: "What to do: use the answer you already have, or wait for the reset.",
+    model_unavailable: "What to do: call the tool again with one of the models named in the message.",
+  };
 
   static describe(error: unknown): string {
     if (error instanceof JobNotFoundError) {
@@ -45,10 +47,15 @@ export class McpErrorUtil {
     if (code === undefined) {
       return McpErrorUtil.UNKNOWN_TEXT;
     }
-    if (McpErrorUtil.CODES_WITH_OWN_MESSAGE.has(code) && error instanceof Error) {
-      return `The call did not run: ${error.message}. What to do: use the answer you already have, or wait for the reset.`;
+    const advice = McpErrorUtil.CODE_TO_ADVICE_FOR_OWN_MESSAGE[code];
+    if (advice !== undefined && error instanceof Error) {
+      return `The call did not run: ${McpErrorUtil.endSentence(error.message)} ${advice}`;
     }
     return McpErrorUtil.CODE_TO_TEXT[code] ?? McpErrorUtil.UNKNOWN_TEXT;
+  }
+
+  static endSentence(text: string): string {
+    return text.endsWith(".") ? text : `${text}.`;
   }
 
   static readCode(error: unknown): OpenAiErrorCode | undefined {
@@ -60,6 +67,6 @@ export class McpErrorUtil {
 
   static isKnownCode(code: string): code is OpenAiErrorCode {
     const hasText = Object.hasOwn(McpErrorUtil.CODE_TO_TEXT, code);
-    return hasText || McpErrorUtil.CODES_WITH_OWN_MESSAGE.has(code as OpenAiErrorCode);
+    return hasText || Object.hasOwn(McpErrorUtil.CODE_TO_ADVICE_FOR_OWN_MESSAGE, code);
   }
 }

@@ -5,6 +5,7 @@ import type { EnvNameToValue, Env } from "@antigravity-connector/core/Protocols/
 import type { LogSink } from "@antigravity-connector/core/Protocols/LogProtocol.ts";
 import type { CoreRuntime } from "@antigravity-connector/core/Protocols/CoreRuntimeProtocol.ts";
 import { AgyRunService } from "@antigravity-connector/core/Services/AgyRunService.ts";
+import { AgyModelListService } from "@antigravity-connector/core/Services/AgyModelListService.ts";
 import { AgySessionService } from "@antigravity-connector/core/Services/AgySessionService.ts";
 import { DailyLimitService } from "@antigravity-connector/core/Services/DailyLimitService.ts";
 import { QueueService } from "@antigravity-connector/core/Services/QueueService.ts";
@@ -32,14 +33,25 @@ export class RuntimeSetup {
       parentEnv: options.parentEnv,
       outputWatchTiming: { ...AgyCliAdapter.DEFAULT_OUTPUT_WATCH_TIMING, afterResultWaitMs: env.AGY_OUTPUT_WAIT_MS },
     });
+    const queue = new QueueService({ maxWaitMs: env.QUEUE_MAX_WAIT_MS, concurrency: env.QUEUE_CONCURRENCY });
+    const modelListService = new AgyModelListService({
+      queue,
+      port: adapter,
+      timeoutMs: env.AGY_TIMEOUT_MS,
+      clock: options.clock,
+      logSink: options.logSink,
+      secrets: [env.API_KEY],
+    });
     const sessionService = new AgySessionService({
       checkPort: RuntimeSetup.buildCheckAdapter(adapter, env),
       clock: options.clock,
       minRecheckIntervalMs: RuntimeSetup.SESSION_RECHECK_INTERVAL_MS,
       logSink: options.logSink,
       secrets: [env.API_KEY],
+      onModels: (models) => {
+        modelListService.applyModels(models);
+      },
     });
-    const queue = new QueueService({ maxWaitMs: env.QUEUE_MAX_WAIT_MS, concurrency: env.QUEUE_CONCURRENCY });
     const loginAdapter = new AgyLoginAdapter({
       binaryPath: env.AGY_BIN,
       tempRoot: tmpdir(),
@@ -62,6 +74,7 @@ export class RuntimeSetup {
       callLog,
       runner: adapter,
       session: sessionService,
+      modelList: modelListService,
       baseTimeoutMs: env.AGY_TIMEOUT_MS,
       clock: options.clock,
       logSink: options.logSink,
@@ -83,9 +96,11 @@ export class RuntimeSetup {
       loginService,
       imageService,
       usageService,
+      modelListService,
       stopRunningCalls: () => {
         adapter.stopAll();
         loginAdapter.stop();
+        modelListService.stop();
       },
       checkSession: async () => {
         await queue.run(() => sessionService.check());

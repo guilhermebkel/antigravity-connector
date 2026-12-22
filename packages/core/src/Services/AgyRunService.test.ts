@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { AgyRunnerPort, AgyRunRequest, AgyRunResult, AgyStreamOutputEvent } from "@antigravity-connector/agy";
 import { AgyAbortedError, AgyFailedError, AgyOutputError, AgySessionRequiredError, AgyTimeoutError } from "@antigravity-connector/agy";
 import type { AgySessionCheckPort, AgySessionCheckResult } from "@antigravity-connector/agy";
-import { AsyncEventBufferService } from "@antigravity-connector/protocol";
+import { AsyncEventBufferService, ModelCatalogueUtil } from "@antigravity-connector/protocol";
 import { AgyRunService } from "@antigravity-connector/core/Services/AgyRunService.ts";
 import { AgySessionService } from "@antigravity-connector/core/Services/AgySessionService.ts";
 import { DailyLimitService } from "@antigravity-connector/core/Services/DailyLimitService.ts";
 import { QueueService } from "@antigravity-connector/core/Services/QueueService.ts";
+import { AgyModelListService } from "@antigravity-connector/core/Services/AgyModelListService.ts";
 import { ImageInvalidError } from "@antigravity-connector/core/Errors/ImageInvalidError.ts";
 import { ModelNotFoundError } from "@antigravity-connector/core/Errors/ModelNotFoundError.ts";
 import { DailyLimitError } from "@antigravity-connector/core/Errors/DailyLimitError.ts";
@@ -16,6 +17,7 @@ import { RecordingCallLog } from "@antigravity-connector/core/Testing/RecordingC
 const PRIVATE_MARKER = "private-marker-7731";
 const CALL_EVENT = "agy.call.finished";
 const LOGIN_URL = "https://accounts.google.com/o/oauth2/EXAMPLE";
+const HYDROGEN_LOW_SLUG = "gemini-4-hydrogen-low";
 const BASE_TIMEOUT_MS = 300000;
 const USAGE = { input_tokens: 10, output_tokens: 5, thinking_tokens: 3, cache_read_tokens: 2, total_tokens: 18 };
 const LIMITS = { chat: 200, search: 50, image: 20, research: 5, browse: 20, media: 20 };
@@ -30,6 +32,8 @@ type Harness = {
   clock: { now: number };
   queue: QueueService;
   limits: DailyLimitService;
+  modelList: AgyModelListService;
+  listCalls: () => number;
   setCheck: (result: AgySessionCheckResult) => void;
 };
 
@@ -84,6 +88,21 @@ const buildHarness = (
   });
   const runner = buildRunner(behavior);
   const queue = new QueueService({ maxWaitMs: 60000, concurrency: 1 });
+  const modelListCount = { calls: 0 };
+  const liveModels = ModelCatalogueUtil.listAllSlugs().map((id) => ({ id, label: id }));
+  const modelList = new AgyModelListService({
+    queue,
+    port: {
+      list: () => {
+        modelListCount.calls += 1;
+        return Promise.resolve(liveModels);
+      },
+    },
+    timeoutMs: BASE_TIMEOUT_MS,
+    clock: () => clock.now,
+    logSink: (line) => lines.push(line),
+    secrets: [],
+  });
   const dailyLimits = new DailyLimitService({
     runKindToLimit: limits as Record<"chat" | "search" | "research" | "image" | "browse" | "media", number>,
     clock: () => new Date(clock.now),
@@ -92,6 +111,7 @@ const buildHarness = (
     runner,
     queue,
     session,
+    modelList,
     limits: dailyLimits,
     baseTimeoutMs: BASE_TIMEOUT_MS,
     clock: () => clock.now,
@@ -106,7 +126,9 @@ const buildHarness = (
     lines,
     clock,
     queue,
+    modelList,
     limits: dailyLimits,
+    listCalls: () => modelListCount.calls,
     setCheck: (result) => {
       check = result;
     },
@@ -127,7 +149,7 @@ describe("AgyRunService.run", () => {
 
     expect(request?.profile.isPlanMode).toBe(true);
     expect(request?.prompt.startsWith("/")).toBe(false);
-    expect(request?.modelSlug).toBe("gemini-4-hydrogen-low");
+    expect(request?.modelSlug).toBe(HYDROGEN_LOW_SLUG);
   });
 
   it("never runs two calls at the same time", async () => {
@@ -183,6 +205,34 @@ describe("AgyRunService.run", () => {
     expect(harness.runner.requests).toHaveLength(0);
   });
 
+  it("refuses a model that the live list lacks before the queue and before calling the runner", async () => {
+    const harness = buildHarness();
+    harness.modelList.applyModels([{ id: HYDROGEN_LOW_SLUG, label: "Gemini Hydrogen (Low)" }]);
+    const queueRun = vi.spyOn(harness.queue, "run");
+
+    const attempt = harness.service.run("chat", { ...buildChatInput("hi"), model: "gemini-4-neon" });
+
+    await expect(attempt).rejects.toThrow(
+      "Model gemini-4-neon is not available on this login right now. Available now: gemini-4-hydrogen.",
+    );
+    expect(queueRun).not.toHaveBeenCalled();
+    expect(harness.runner.requests).toHaveLength(0);
+  });
+
+  it("turns agy's unknown-model refusal into ModelUnavailableError and refreshes the live list", async () => {
+    const refusal = new AgyFailedError(1, "Error: gemini-4-hydrogen-low is not recognized as a known model");
+    const harness = buildHarness(() => Promise.reject(refusal));
+
+    const attempt = harness.service.run("chat", buildChatInput("hi"));
+
+    await expect(attempt).rejects.toThrow(
+      "Model gemini-4-hydrogen is not available on this login right now. Available now: gemini-4-neon, gemini-4-hydrogen, gemini-4-carbon.",
+    );
+    await vi.waitFor(() => {
+      expect(harness.listCalls()).toBe(1);
+    });
+  });
+
   it("refuses over the daily limit without calling the runner or entering the queue", async () => {
     const harness = buildHarness(undefined, { kind: "connected" }, { ...LIMITS, image: 0 });
     const queueRun = vi.spyOn(harness.queue, "run");
@@ -224,7 +274,7 @@ describe("AgyRunService default effort per tool", () => {
     const [research, search] = harness.runner.requests;
 
     expect(research?.modelSlug).toBe("gemini-4-hydrogen-medium");
-    expect(search?.modelSlug).toBe("gemini-4-hydrogen-low");
+    expect(search?.modelSlug).toBe(HYDROGEN_LOW_SLUG);
   });
 });
 

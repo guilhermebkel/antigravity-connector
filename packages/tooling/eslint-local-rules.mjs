@@ -463,7 +463,7 @@ const ALLOWED_VERBS = new Set([
   "get", "find", "build", "parse", "read", "load", "save", "create", "update", "delete", "remove", "add", "list",
   "render", "format", "convert", "resolve", "map", "merge", "filter", "select", "check", "validate", "send", "fetch",
   "open", "close", "handle", "translate", "apply", "compute", "search", "show", "write", "insert", "set", "register", "start",
-  "stop", "run", "execute", "emit", "log", "redact", "sanitize", "normalize", "extract", "collect", "count", "sort",
+  "stop", "refresh", "run", "execute", "emit", "log", "redact", "sanitize", "normalize", "extract", "collect", "count", "sort",
   "split", "join", "truncate", "wrap", "assert", "ensure", "mark", "reset", "clear", "scroll", "focus", "toggle",
   "submit", "upload", "download", "generate", "assign", "attach", "detect", "classify", "score", "rank", "match",
   "enrich", "decode", "encode", "hash", "sign", "verify", "authorize", "login", "logout", "retry", "wait", "sleep",

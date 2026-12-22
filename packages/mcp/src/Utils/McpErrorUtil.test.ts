@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ImageInvalidError, ImageNotProducedError, ImageQuotaError, ImageTimeoutError } from "@antigravity-connector/core";
+import { ImageInvalidError, ImageNotProducedError, ImageQuotaError, ImageTimeoutError, ModelUnavailableError } from "@antigravity-connector/core";
 import { McpErrorUtil } from "@antigravity-connector/mcp/Utils/McpErrorUtil.ts";
 
 describe("McpErrorUtil.describe for image calls", () => {
@@ -39,5 +39,16 @@ describe("McpErrorUtil.describe for image calls", () => {
     expect(tooLarge).toContain("the file is larger than 8 MB");
     expect(wrongType).toContain("the file is not a PNG or JPEG image");
     expect(tooLarge).not.toContain("not a PNG");
+  });
+});
+
+describe("McpErrorUtil.describe for a model that is not on the login", () => {
+  it("names the model, the models available now, and tells the caller to pick one, without a reset", () => {
+    const text = McpErrorUtil.describe(new ModelUnavailableError("gemini-4-neon", ["gemini-4-hydrogen", "gemini-4-carbon"]));
+
+    expect(text).toBe(
+      "The call did not run: Model gemini-4-neon is not available on this login right now. Available now: gemini-4-hydrogen, gemini-4-carbon. What to do: call the tool again with one of the models named in the message.",
+    );
+    expect(text).not.toContain("reset");
   });
 });
